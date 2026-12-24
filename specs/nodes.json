@@ -1,0 +1,248 @@
+{
+  "trigger.manual": {
+    "inputs": {},
+    "outputs": {
+      "request": "Request"
+    },
+    "timeoutMs": 5000,
+    "retryMax": 0
+  },
+  "trigger.schedule": {
+    "inputs": {},
+    "outputs": {
+      "slot": "Slot"
+    },
+    "timeoutMs": 5000,
+    "retryMax": 0
+  },
+  "trigger.webhook": {
+    "inputs": {},
+    "outputs": {
+      "request": "Request"
+    },
+    "timeoutMs": 10000,
+    "retryMax": 0
+  },
+  "content.plan": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "content": "ContentBatch"
+    },
+    "timeoutMs": 120000,
+    "retryMax": 1
+  },
+  "ai.llm": {
+    "inputs": {
+      "content": "ContentBatch"
+    },
+    "outputs": {
+      "script": "ScriptBatch"
+    },
+    "timeoutMs": 120000,
+    "retryMax": 2
+  },
+  "skill.execute": {
+    "inputs": {
+      "script": "ScriptBatch"
+    },
+    "outputs": {
+      "script": "ScriptBatch"
+    },
+    "timeoutMs": 60000,
+    "retryMax": 1
+  },
+  "scene.split": {
+    "inputs": {
+      "script": "ScriptBatch"
+    },
+    "outputs": {
+      "scenes": "SceneBatch"
+    },
+    "timeoutMs": 90000,
+    "retryMax": 1
+  },
+  "media.image": {
+    "inputs": {
+      "scenes": "SceneBatch"
+    },
+    "outputs": {
+      "pictures": "ImageBatch"
+    },
+    "timeoutMs": 180000,
+    "retryMax": 1
+  },
+  "media.video": {
+    "inputs": {
+      "scenes": "SceneBatch"
+    },
+    "outputs": {
+      "pictures": "ImageBatch"
+    },
+    "timeoutMs": 900000,
+    "retryMax": 1
+  },
+  "media.voice": {
+    "inputs": {
+      "scenes": "SceneBatch"
+    },
+    "outputs": {
+      "audio": "AudioBatch"
+    },
+    "timeoutMs": 120000,
+    "retryMax": 1
+  },
+  "logic.merge": {
+    "inputs": {
+      "pictures": "ImageBatch",
+      "audio": "AudioBatch"
+    },
+    "outputs": {
+      "timeline": "TimelineBatch"
+    },
+    "timeoutMs": 30000,
+    "retryMax": 0
+  },
+  "media.render": {
+    "inputs": {
+      "timeline": "TimelineBatch"
+    },
+    "outputs": {
+      "renders": "RenderBatch"
+    },
+    "timeoutMs": 900000,
+    "retryMax": 1
+  },
+  "quality.check": {
+    "inputs": {
+      "renders": "RenderBatch"
+    },
+    "outputs": {
+      "checked": "CheckedBatch"
+    },
+    "timeoutMs": 60000,
+    "retryMax": 1
+  },
+  "approval.wait": {
+    "inputs": {
+      "checked": "CheckedBatch"
+    },
+    "outputs": {
+      "approved": "ApprovedBatch"
+    },
+    "timeoutMs": 86400000,
+    "retryMax": 0
+  },
+  "publish.schedule": {
+    "inputs": {
+      "approved": "ApprovedBatch"
+    },
+    "outputs": {
+      "deliveries": "DeliveryBatch"
+    },
+    "timeoutMs": 60000,
+    "retryMax": 0
+  },
+  "publish.send": {
+    "inputs": {
+      "deliveries": "DeliveryBatch"
+    },
+    "outputs": {
+      "receipts": "ReceiptBatch"
+    },
+    "timeoutMs": 300000,
+    "retryMax": 0
+  },
+  "analytics.sync": {
+    "inputs": {
+      "receipts": "ReceiptBatch"
+    },
+    "outputs": {
+      "metrics": "MetricBatch"
+    },
+    "timeoutMs": 90000,
+    "retryMax": 2
+  },
+  "logic.if": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "yes": "Request",
+      "no": "Request"
+    },
+    "timeoutMs": 5000,
+    "retryMax": 0
+  },
+  "workflow.call": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "result": "Result"
+    },
+    "timeoutMs": 300000,
+    "retryMax": 0
+  },
+  "storage.search": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "assets": "AssetBatch"
+    },
+    "timeoutMs": 30000,
+    "retryMax": 1
+  },
+  "notification.send": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "receipt": "Receipt"
+    },
+    "timeoutMs": 30000,
+    "retryMax": 0
+  },
+  "logic.loop": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "result": "Result"
+    },
+    "timeoutMs": 300000,
+    "retryMax": 0
+  },
+  "logic.delay": {
+    "inputs": {
+      "request": "Request"
+    },
+    "outputs": {
+      "request": "Request"
+    },
+    "timeoutMs": 86400000,
+    "retryMax": 0
+  },
+  "slot.resolve": {
+    "inputs": {
+      "slot": "Slot"
+    },
+    "outputs": {
+      "request": "Request"
+    },
+    "timeoutMs": 30000,
+    "retryMax": 1
+  },
+  "storage.put": {
+    "inputs": {
+      "renders": "RenderBatch"
+    },
+    "outputs": {
+      "assets": "AssetBatch"
+    },
+    "timeoutMs": 120000,
+    "retryMax": 1
+  }
+}

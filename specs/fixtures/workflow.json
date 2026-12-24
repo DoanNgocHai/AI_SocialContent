@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "key": "n0",
+      "type": "trigger.manual",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 5000,
+      "retryMax": 0
+    },
+    {
+      "key": "n1",
+      "type": "content.plan",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 120000,
+      "retryMax": 1
+    },
+    {
+      "key": "n2",
+      "type": "ai.llm",
+      "version": 1,
+      "config": {
+        "mode": "simulation",
+        "preferredProvider": "anthropic",
+        "fallback": "mock",
+        "task": "script"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 120000,
+      "retryMax": 2
+    },
+    {
+      "key": "n3",
+      "type": "scene.split",
+      "version": 1,
+      "config": {
+        "mode": "simulation",
+        "durationMs": 60000
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 90000,
+      "retryMax": 1
+    },
+    {
+      "key": "n4",
+      "type": "media.image",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 180000,
+      "retryMax": 1
+    },
+    {
+      "key": "n5",
+      "type": "media.voice",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 120000,
+      "retryMax": 1
+    },
+    {
+      "key": "n6",
+      "type": "logic.merge",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 30000,
+      "retryMax": 0
+    },
+    {
+      "key": "n7",
+      "type": "media.render",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 900000,
+      "retryMax": 1
+    },
+    {
+      "key": "n8",
+      "type": "quality.check",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 60000,
+      "retryMax": 1
+    },
+    {
+      "key": "n9",
+      "type": "approval.wait",
+      "version": 1,
+      "config": {
+        "mode": "simulation",
+        "onTimeout": "BLOCK"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 86400000,
+      "retryMax": 0
+    },
+    {
+      "key": "n10",
+      "type": "publish.schedule",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 60000,
+      "retryMax": 0
+    },
+    {
+      "key": "n11",
+      "type": "publish.send",
+      "version": 1,
+      "config": {
+        "mode": "simulation",
+        "liveEnabled": false
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 300000,
+      "retryMax": 0
+    },
+    {
+      "key": "n12",
+      "type": "analytics.sync",
+      "version": 1,
+      "config": {
+        "mode": "simulation"
+      },
+      "costPolicy": "FREE_ONLY",
+      "timeoutMs": 90000,
+      "retryMax": 2
+    }
+  ],
+  "edges": [
+    {
+      "outputPort": "request",
+      "inputPort": "request",
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "outputPort": "content",
+      "inputPort": "content",
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "outputPort": "script",
+      "inputPort": "script",
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "outputPort": "scenes",
+      "inputPort": "scenes",
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "outputPort": "scenes",
+      "inputPort": "scenes",
+      "from": "n3",
+      "to": "n5"
+    },
+    {
+      "outputPort": "pictures",
+      "inputPort": "pictures",
+      "from": "n4",
+      "to": "n6"
+    },
+    {
+      "outputPort": "audio",
+      "inputPort": "audio",
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "outputPort": "timeline",
+      "inputPort": "timeline",
+      "from": "n6",
+      "to": "n7"
+    },
+    {
+      "outputPort": "renders",
+      "inputPort": "renders",
+      "from": "n7",
+      "to": "n8"
+    },
+    {
+      "outputPort": "checked",
+      "inputPort": "checked",
+      "from": "n8",
+      "to": "n9"
+    },
+    {
+      "outputPort": "approved",
+      "inputPort": "approved",
+      "from": "n9",
+      "to": "n10"
+    },
+    {
+      "outputPort": "deliveries",
+      "inputPort": "deliveries",
+      "from": "n10",
+      "to": "n11"
+    },
+    {
+      "outputPort": "receipts",
+      "inputPort": "receipts",
+      "from": "n11",
+      "to": "n12"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NextSocial Workflow definition draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "type",
+          "version",
+          "config"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trigger.manual",
+              "trigger.schedule",
+              "trigger.webhook",
+              "content.plan",
+              "ai.llm",
+              "skill.execute",
+              "scene.split",
+              "media.image",
+              "media.video",
+              "media.voice",
+              "logic.merge",
+              "media.render",
+              "quality.check",
+              "approval.wait",
+              "publish.schedule",
+              "publish.send",
+              "analytics.sync",
+              "logic.if",
+              "workflow.call",
+              "storage.search",
+              "notification.send",
+              "logic.loop",
+              "logic.delay",
+              "slot.resolve",
+              "storage.put"
+            ]
+          },
+          "version": {
+            "const": 1
+          },
+          "config": {
+            "type": "object"
+          },
+          "skillVersionId": {
+            "type": "string"
+          },
+          "retryMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 86400000
+          },
+          "costPolicy": {
+            "enum": [
+              "FREE_ONLY",
+              "FREE_FIRST",
+              "BUDGETED"
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "outputPort",
+          "inputPort"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "outputPort": {
+            "type": "string"
+          },
+          "inputPort": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

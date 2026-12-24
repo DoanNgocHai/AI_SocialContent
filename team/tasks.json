@@ -1,0 +1,996 @@
+[
+  {
+    "id": "P1-C",
+    "owner": "dev-02",
+    "phase": 1,
+    "parent": null,
+    "dependsOn": [],
+    "deliverable": "Contract freeze: Auth/session, workspace, membership, roles, health, API error envelope, pagination, fixtures. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P1-01-BE",
+    "owner": "dev-02",
+    "phase": 1,
+    "parent": "P1-01",
+    "dependsOn": [
+      "P1-C"
+    ],
+    "deliverable": "Khởi tạo pnpm/Turborepo, manifests, API NestJS và shared config. Chỉ Dev2 sửa lockfile.",
+    "acceptance": "Checkout sạch install frozen và build API; endpoint health trả 200; commit baseline dùng cho Dev1."
+  },
+  {
+    "id": "P1-01-FE",
+    "owner": "dev-01",
+    "phase": 1,
+    "parent": "P1-01",
+    "dependsOn": [
+      "P1-C",
+      "P1-01-BE"
+    ],
+    "deliverable": "Tạo app web Next.js, layout, route placeholder, theme và cấu hình localhost theo manifest root.",
+    "acceptance": "Web build độc lập; truy cập Dashboard và trạng thái backend offline."
+  },
+  {
+    "id": "P1-02-BE",
+    "owner": "dev-02",
+    "phase": 1,
+    "parent": "P1-02",
+    "dependsOn": [
+      "P1-C",
+      "P1-01-BE"
+    ],
+    "deliverable": "Compose PostgreSQL, Redis, API, BullMQ worker; health/readiness và volume.",
+    "acceptance": "Restart Compose giữ dữ liệu; readiness phản ánh DB/Redis; worker nhận một job giả."
+  },
+  {
+    "id": "P1-02-FE",
+    "owner": "dev-01",
+    "phase": 1,
+    "parent": "P1-02",
+    "dependsOn": [
+      "P1-C",
+      "P1-01-FE",
+      "P1-01-BE"
+    ],
+    "deliverable": "Xây trang trạng thái hệ thống, lỗi kết nối và skeleton tải dữ liệu.",
+    "acceptance": "Hiển thị ready/degraded/offline, retry không reload toàn trang."
+  },
+  {
+    "id": "P1-03-BE",
+    "owner": "dev-02",
+    "phase": 1,
+    "parent": "P1-03",
+    "dependsOn": [
+      "P1-C",
+      "P1-02-BE"
+    ],
+    "deliverable": "Auth, User/Workspace/Membership, Prisma migration, RBAC API và worker.",
+    "acceptance": "T02: API và worker từ chối truy cập chéo tenant; migration chạy trên DB tạm."
+  },
+  {
+    "id": "P1-03-FE",
+    "owner": "dev-01",
+    "phase": 1,
+    "parent": "P1-03",
+    "dependsOn": [
+      "P1-C",
+      "P1-02-FE",
+      "P1-01-BE"
+    ],
+    "deliverable": "Xây đăng nhập, chọn workspace, switch workspace và trang thiếu quyền.",
+    "acceptance": "Mock hai workspace: chuyển workspace không giữ cache cũ; 403 không lộ dữ liệu."
+  },
+  {
+    "id": "P1-04-BE",
+    "owner": "dev-02",
+    "phase": 1,
+    "parent": "P1-04",
+    "dependsOn": [
+      "P1-C",
+      "P1-03-BE"
+    ],
+    "deliverable": "CI scripts build/lint/typecheck/test, config env mẫu, DB CI, secret filtering.",
+    "acceptance": "Checkout sạch chạy kiểm tra CI; không hardcode secret và không gọi external."
+  },
+  {
+    "id": "P1-04-FE",
+    "owner": "dev-01",
+    "phase": 1,
+    "parent": "P1-04",
+    "dependsOn": [
+      "P1-C",
+      "P1-03-FE",
+      "P1-01-BE"
+    ],
+    "deliverable": "Design tokens, sidebar, responsive, command palette và kiểm thử giao diện P1.",
+    "acceptance": "Không tràn ở 390/768/1440px, light/dark, keyboard focus."
+  },
+  {
+    "id": "P1-G",
+    "owner": "tech-lead",
+    "phase": 1,
+    "parent": null,
+    "dependsOn": [
+      "P1-C",
+      "P1-01-BE",
+      "P1-01-FE",
+      "P1-02-BE",
+      "P1-02-FE",
+      "P1-03-BE",
+      "P1-03-FE",
+      "P1-04-BE",
+      "P1-04-FE"
+    ],
+    "deliverable": "Integration gate Foundation: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P2-C",
+    "owner": "dev-02",
+    "phase": 2,
+    "parent": null,
+    "dependsOn": [
+      "P1-G"
+    ],
+    "deliverable": "Contract freeze: Brand/Group/Channel/Connection, capability, sync, slot/delivery, idempotency. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P2-01-BE",
+    "owner": "dev-02",
+    "phase": 2,
+    "parent": "P2-01",
+    "dependsOn": [
+      "P2-C"
+    ],
+    "deliverable": "CRUD và relation tenant-safe, pagination, audit và quyền.",
+    "acceptance": "Test create/update/delete theo vai trò; group không chứa channel tenant khác."
+  },
+  {
+    "id": "P2-01-FE",
+    "owner": "dev-01",
+    "phase": 2,
+    "parent": "P2-01",
+    "dependsOn": [
+      "P2-C"
+    ],
+    "deliverable": "Danh sách, form CRUD brand, nhóm, account, channel; lọc và tìm kiếm.",
+    "acceptance": "Mock create/edit/delete, validate bắt buộc, hiển thị 403/409."
+  },
+  {
+    "id": "P2-02-BE",
+    "owner": "dev-02",
+    "phase": 2,
+    "parent": "P2-02",
+    "dependsOn": [
+      "P2-C",
+      "P2-01-BE"
+    ],
+    "deliverable": "Connector interface + fake Facebook/TikTok/YouTube, capability matrix, ghi kết nối.",
+    "acceptance": "Contract tests cho 3 mock adapter; thiếu quyền chặn tác vụ; chưa gọi thật."
+  },
+  {
+    "id": "P2-02-FE",
+    "owner": "dev-01",
+    "phase": 2,
+    "parent": "P2-02",
+    "dependsOn": [
+      "P2-C",
+      "P2-01-FE"
+    ],
+    "deliverable": "Màn hình kết nối 3 nền tảng, trạng thái quyền và lỗi, hướng dẫn thủ công.",
+    "acceptance": "Mock OAuth success/expired/denied; không hiển thị Connect thật khi chưa hỗ trợ."
+  },
+  {
+    "id": "P2-03-BE",
+    "owner": "dev-02",
+    "phase": 2,
+    "parent": "P2-03",
+    "dependsOn": [
+      "P2-C",
+      "P2-02-BE"
+    ],
+    "deliverable": "Channel sync, thay đổi nhóm, pause và mapping external metadata.",
+    "acceptance": "Đồng bộ idempotent; pause chặn gửi mới; không expose token."
+  },
+  {
+    "id": "P2-03-FE",
+    "owner": "dev-01",
+    "phase": 2,
+    "parent": "P2-03",
+    "dependsOn": [
+      "P2-C",
+      "P2-02-FE"
+    ],
+    "deliverable": "Channel Map + Table view, đổi nhóm, pause và đồng bộ mock.",
+    "acceptance": "Node mở đúng channel; lọc và trạng thái đồng bộ cùng nguồn."
+  },
+  {
+    "id": "P2-04-BE",
+    "owner": "dev-02",
+    "phase": 2,
+    "parent": "P2-04",
+    "dependsOn": [
+      "P2-C",
+      "P2-03-BE"
+    ],
+    "deliverable": "Delivery/outbox/scheduler và adapter upload mock; idempotency/đối soát.",
+    "acceptance": "T07: 27 thành công giữ nguyên, 2 retry, 1 UNKNOWN không gửi lại."
+  },
+  {
+    "id": "P2-04-FE",
+    "owner": "dev-01",
+    "phase": 2,
+    "parent": "P2-04",
+    "dependsOn": [
+      "P2-C",
+      "P2-03-FE"
+    ],
+    "deliverable": "Publishing Center, upload metadata, lịch hàng loạt, bảng kết quả từng đích.",
+    "acceptance": "Hiển thị thành công/thất bại/unknown riêng; không gửi lại tất cả."
+  },
+  {
+    "id": "P2-G",
+    "owner": "tech-lead",
+    "phase": 2,
+    "parent": null,
+    "dependsOn": [
+      "P2-C",
+      "P2-01-BE",
+      "P2-01-FE",
+      "P2-02-BE",
+      "P2-02-FE",
+      "P2-03-BE",
+      "P2-03-FE",
+      "P2-04-BE",
+      "P2-04-FE"
+    ],
+    "deliverable": "Integration gate Channel Management: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P3-C",
+    "owner": "dev-02",
+    "phase": 3,
+    "parent": null,
+    "dependsOn": [
+      "P2-G"
+    ],
+    "deliverable": "Contract freeze: Provider/Model/Quota/Budget, campaign/plan, Content, Scene/Skill. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P3-01-BE",
+    "owner": "dev-02",
+    "phase": 3,
+    "parent": "P3-01",
+    "dependsOn": [
+      "P3-C"
+    ],
+    "deliverable": "Gateway mock, registry, quota reservation và usage ledger.",
+    "acceptance": "Ledger idempotent; tranh budget chỉ một giữ chỗ thành công."
+  },
+  {
+    "id": "P3-01-FE",
+    "owner": "dev-01",
+    "phase": 3,
+    "parent": "P3-01",
+    "dependsOn": [
+      "P3-C"
+    ],
+    "deliverable": "AI Providers/Resource dashboard, cấu hình model và hạn mức, log định tuyến.",
+    "acceptance": "Hiển thị 'ước tính' và 'không rõ' khác 0; secret không hiện từ API."
+  },
+  {
+    "id": "P3-02-BE",
+    "owner": "dev-02",
+    "phase": 3,
+    "parent": "P3-02",
+    "dependsOn": [
+      "P3-C",
+      "P3-01-BE"
+    ],
+    "deliverable": "Router capability, cost policy, Claude adapter interface, fallback giới hạn.",
+    "acceptance": "T04/T09: 0 paid call trong Free Only; 429/chưa rõ giá thành WAITING_QUOTA/config."
+  },
+  {
+    "id": "P3-02-FE",
+    "owner": "dev-01",
+    "phase": 3,
+    "parent": "P3-02",
+    "dependsOn": [
+      "P3-C",
+      "P3-01-FE"
+    ],
+    "deliverable": "Model Router UI: manual/auto, Free Only/First, Claude và reason/fallback.",
+    "acceptance": "Free Only không cho bật route chưa xác minh miễn phí; chờ quota rõ ràng."
+  },
+  {
+    "id": "P3-03-BE",
+    "owner": "dev-02",
+    "phase": 3,
+    "parent": "P3-03",
+    "dependsOn": [
+      "P3-C",
+      "P3-02-BE"
+    ],
+    "deliverable": "Campaign planner và slot idempotent; tạo content/delivery dự kiến, timezone.",
+    "acceptance": "T03: 30 content, 90 đích, replay key không trùng."
+  },
+  {
+    "id": "P3-03-FE",
+    "owner": "dev-01",
+    "phase": 3,
+    "parent": "P3-03",
+    "dependsOn": [
+      "P3-C",
+      "P3-02-FE"
+    ],
+    "deliverable": "Wizard từng câu, campaign 7/14/30 ngày, preview kế hoạch và content planner.",
+    "acceptance": "Fixture nấu ăn: preview 30 content và 90 deliveries, sửa trước khi duyệt."
+  },
+  {
+    "id": "P3-04-BE",
+    "owner": "dev-02",
+    "phase": 3,
+    "parent": "P3-04",
+    "dependsOn": [
+      "P3-C",
+      "P3-03-BE"
+    ],
+    "deliverable": "Skill engine cơ bản, schema split scenes, checkpoint, input hash.",
+    "acceptance": "Tổng duration đúng target; invalid JSON reject; pin skill version."
+  },
+  {
+    "id": "P3-04-FE",
+    "owner": "dev-01",
+    "phase": 3,
+    "parent": "P3-04",
+    "dependsOn": [
+      "P3-C",
+      "P3-03-FE"
+    ],
+    "deliverable": "Script editor + scene preview, prompt, Skill chọn phiên bản, chạy lại một cảnh.",
+    "acceptance": "JSON lỗi có thông báo, chỉnh prompt không mất bản cũ."
+  },
+  {
+    "id": "P3-G",
+    "owner": "tech-lead",
+    "phase": 3,
+    "parent": null,
+    "dependsOn": [
+      "P3-C",
+      "P3-01-BE",
+      "P3-01-FE",
+      "P3-02-BE",
+      "P3-02-FE",
+      "P3-03-BE",
+      "P3-03-FE",
+      "P3-04-BE",
+      "P3-04-FE"
+    ],
+    "deliverable": "Integration gate AI Content Factory: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P4-C",
+    "owner": "dev-02",
+    "phase": 4,
+    "parent": null,
+    "dependsOn": [
+      "P3-G"
+    ],
+    "deliverable": "Contract freeze: Revision/Asset/RenderRun/Approval/Delivery, SSE events and E2E fixture. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P4-01-BE",
+    "owner": "dev-02",
+    "phase": 4,
+    "parent": "P4-01",
+    "dependsOn": [
+      "P4-C"
+    ],
+    "deliverable": "Revision bất biến, scene/asset CRUD, dependency invalidation.",
+    "acceptance": "Chỉ invalidation scene sửa và bước kế tiếp; optimistic version conflict 409."
+  },
+  {
+    "id": "P4-01-FE",
+    "owner": "dev-01",
+    "phase": 4,
+    "parent": "P4-01",
+    "dependsOn": [
+      "P4-C"
+    ],
+    "deliverable": "Storyboard editor, kéo thứ tự, chọn asset, revision history.",
+    "acceptance": "Sửa scene tạo revision mới; không ghi đè dữ liệu đã duyệt."
+  },
+  {
+    "id": "P4-02-BE",
+    "owner": "dev-02",
+    "phase": 4,
+    "parent": "P4-02",
+    "dependsOn": [
+      "P4-C",
+      "P4-01-BE"
+    ],
+    "deliverable": "Render worker FFmpeg ghép asset có quyền, phụ đề, audio có sẵn; ffprobe.",
+    "acceptance": "T05: 9:16, 60s sai số <=1 frame, retry không dựng lại cảnh không đổi."
+  },
+  {
+    "id": "P4-02-FE",
+    "owner": "dev-01",
+    "phase": 4,
+    "parent": "P4-02",
+    "dependsOn": [
+      "P4-C",
+      "P4-01-FE"
+    ],
+    "deliverable": "Preview player, progress SSE/polling, retry render và file lỗi.",
+    "acceptance": "Mock queued/running/failed/succeeded; link tải artifact khi sẵn sàng."
+  },
+  {
+    "id": "P4-03-BE",
+    "owner": "dev-02",
+    "phase": 4,
+    "parent": "P4-03",
+    "dependsOn": [
+      "P4-C",
+      "P4-02-BE"
+    ],
+    "deliverable": "Approval/revision binding; scheduler recheck, audit, hard publishing gate.",
+    "acceptance": "T06: revision cũ không gửi mới, bản mới cần duyệt; duplicate không gửi."
+  },
+  {
+    "id": "P4-03-FE",
+    "owner": "dev-01",
+    "phase": 4,
+    "parent": "P4-03",
+    "dependsOn": [
+      "P4-C",
+      "P4-02-FE"
+    ],
+    "deliverable": "Approval Center, duyệt hàng loạt theo revision, lịch chặn khi chỉnh sửa.",
+    "acceptance": "Duyệt rồi sửa: hiển thị cần duyệt lại; không hiển thị 'đã đăng' giả."
+  },
+  {
+    "id": "P4-04-BE",
+    "owner": "dev-02",
+    "phase": 4,
+    "parent": "P4-04",
+    "dependsOn": [
+      "P4-C",
+      "P4-03-BE"
+    ],
+    "deliverable": "Chạy backend E2E với FFmpeg và connector mock; chuẩn bị connector thật đã cấp quyền.",
+    "acceptance": "T03–T07, T12 tách riêng mock và real; thiếu quyền ghi BLOCKED."
+  },
+  {
+    "id": "P4-04-FE",
+    "owner": "dev-01",
+    "phase": 4,
+    "parent": "P4-04",
+    "dependsOn": [
+      "P4-C",
+      "P4-03-FE"
+    ],
+    "deliverable": "Luồng E2E: wizard → storyboard → render → approval → schedule → analytics placeholder.",
+    "acceptance": "Playwright/mock flow 3 kích thước và keyboard; rõ Simulation/Real."
+  },
+  {
+    "id": "P4-G",
+    "owner": "tech-lead",
+    "phase": 4,
+    "parent": null,
+    "dependsOn": [
+      "P4-C",
+      "P4-01-BE",
+      "P4-01-FE",
+      "P4-02-BE",
+      "P4-02-FE",
+      "P4-03-BE",
+      "P4-03-FE",
+      "P4-04-BE",
+      "P4-04-FE"
+    ],
+    "deliverable": "Integration gate Video Production: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P5-C",
+    "owner": "dev-02",
+    "phase": 5,
+    "parent": null,
+    "dependsOn": [
+      "P4-G"
+    ],
+    "deliverable": "Contract freeze: Workflow version/run/step, typed ports, retry/lease/stop, buffer. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P5-01-BE",
+    "owner": "dev-02",
+    "phase": 5,
+    "parent": "P5-01",
+    "dependsOn": [
+      "P5-C"
+    ],
+    "deliverable": "WorkflowVersion schema, DAG validation, typed ports và run creation.",
+    "acceptance": "Từ chối node trùng, cycle, incompatible ports; pin phiên bản."
+  },
+  {
+    "id": "P5-01-FE",
+    "owner": "dev-01",
+    "phase": 5,
+    "parent": "P5-01",
+    "dependsOn": [
+      "P5-C"
+    ],
+    "deliverable": "Visual Workflow Builder React Flow, node config và cổng kết nối.",
+    "acceptance": "Ngăn cạnh sai kiểu, chu trình; render graph đã lưu."
+  },
+  {
+    "id": "P5-02-BE",
+    "owner": "dev-02",
+    "phase": 5,
+    "parent": "P5-02",
+    "dependsOn": [
+      "P5-C",
+      "P5-01-BE"
+    ],
+    "deliverable": "Subworkflow, leases, bounded retry, checkpoint và recovery.",
+    "acceptance": "Worker kill/restart không double effect; retry bounded; recursion bị chặn."
+  },
+  {
+    "id": "P5-02-FE",
+    "owner": "dev-01",
+    "phase": 5,
+    "parent": "P5-02",
+    "dependsOn": [
+      "P5-C",
+      "P5-01-FE"
+    ],
+    "deliverable": "Run timeline, log từng node, retry/resume và checkpoint preview.",
+    "acceptance": "Chọn đúng node lỗi; phân biệt waiting/running/failed."
+  },
+  {
+    "id": "P5-03-BE",
+    "owner": "dev-02",
+    "phase": 5,
+    "parent": "P5-03",
+    "dependsOn": [
+      "P5-C",
+      "P5-02-BE"
+    ],
+    "deliverable": "Rolling buffer 7 ngày, reserve slots, quota wait, adaptive priority.",
+    "acceptance": "Mô phỏng hết quota và restart; không tạo slot trùng."
+  },
+  {
+    "id": "P5-03-FE",
+    "owner": "dev-01",
+    "phase": 5,
+    "parent": "P5-03",
+    "dependsOn": [
+      "P5-C",
+      "P5-02-FE"
+    ],
+    "deliverable": "Smart Scheduler view: buffer, quota, slot trống và điều chỉnh lịch.",
+    "acceptance": "Hiển thị số ngày dự phòng và lý do chờ; cảnh báo trùng slot."
+  },
+  {
+    "id": "P5-04-BE",
+    "owner": "dev-02",
+    "phase": 5,
+    "parent": "P5-04",
+    "dependsOn": [
+      "P5-C",
+      "P5-03-BE"
+    ],
+    "deliverable": "Policy rules, emergency stop, Skill versions permissioned.",
+    "acceptance": "T08/T09: chặn lần gửi mới sau stop; budget hard cap."
+  },
+  {
+    "id": "P5-04-FE",
+    "owner": "dev-01",
+    "phase": 5,
+    "parent": "P5-04",
+    "dependsOn": [
+      "P5-C",
+      "P5-03-FE"
+    ],
+    "deliverable": "Autopilot control, conditional approval, emergency stop, Skill version UI.",
+    "acceptance": "Xác nhận stop; hiện pending vs stopped; không hứa thu hồi bài đã gửi."
+  },
+  {
+    "id": "P5-G",
+    "owner": "tech-lead",
+    "phase": 5,
+    "parent": null,
+    "dependsOn": [
+      "P5-C",
+      "P5-01-BE",
+      "P5-01-FE",
+      "P5-02-BE",
+      "P5-02-FE",
+      "P5-03-BE",
+      "P5-03-FE",
+      "P5-04-BE",
+      "P5-04-FE"
+    ],
+    "deliverable": "Integration gate Automation: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P6-C",
+    "owner": "dev-02",
+    "phase": 6,
+    "parent": null,
+    "dependsOn": [
+      "P5-G"
+    ],
+    "deliverable": "Contract freeze: Metric snapshots, comparison cohorts, recommendations, cost and memory. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P6-01-BE",
+    "owner": "dev-02",
+    "phase": 6,
+    "parent": "P6-01",
+    "dependsOn": [
+      "P6-C"
+    ],
+    "deliverable": "MetricSnapshot ingest, source timestamp, dedupe, import mock.",
+    "acceptance": "Dữ liệu thiếu không biến 0; snapshot idempotent, tenant safe."
+  },
+  {
+    "id": "P6-01-FE",
+    "owner": "dev-01",
+    "phase": 6,
+    "parent": "P6-01",
+    "dependsOn": [
+      "P6-C"
+    ],
+    "deliverable": "Analytics dashboard, metric availability, bộ lọc và nguồn.",
+    "acceptance": "Thiếu chỉ số hiển thị N/A, không vẽ bằng 0."
+  },
+  {
+    "id": "P6-02-BE",
+    "owner": "dev-02",
+    "phase": 6,
+    "parent": "P6-02",
+    "dependsOn": [
+      "P6-C",
+      "P6-01-BE"
+    ],
+    "deliverable": "Cohort baseline, growth signals, min sample and confidence.",
+    "acceptance": "Fixture video outlier được gắn cờ; không suy nguyên nhân từ tương quan."
+  },
+  {
+    "id": "P6-02-FE",
+    "owner": "dev-01",
+    "phase": 6,
+    "parent": "P6-02",
+    "dependsOn": [
+      "P6-C",
+      "P6-01-FE"
+    ],
+    "deliverable": "Viral Detector và bảng so sánh video cùng cửa sổ.",
+    "acceptance": "So sánh cùng platform/age; số liệu mẫu có nhãn."
+  },
+  {
+    "id": "P6-03-BE",
+    "owner": "dev-02",
+    "phase": 6,
+    "parent": "P6-03",
+    "dependsOn": [
+      "P6-C",
+      "P6-02-BE"
+    ],
+    "deliverable": "Recommendation evidence, decision, bounded plan adjustment.",
+    "acceptance": "Gợi ý traceable; rejected không sửa campaign, approved chỉ sửa slot chưa khoá."
+  },
+  {
+    "id": "P6-03-FE",
+    "owner": "dev-01",
+    "phase": 6,
+    "parent": "P6-03",
+    "dependsOn": [
+      "P6-C",
+      "P6-02-FE"
+    ],
+    "deliverable": "Growth recommendation inbox, preview/chấp nhận/từ chối.",
+    "acceptance": "Không tự thêm vào kế hoạch khi chưa cấp quyền."
+  },
+  {
+    "id": "P6-04-BE",
+    "owner": "dev-02",
+    "phase": 6,
+    "parent": "P6-04",
+    "dependsOn": [
+      "P6-C",
+      "P6-03-BE"
+    ],
+    "deliverable": "Cost aggregation, Channel Memory isolated, ROI data availability.",
+    "acceptance": "T02: tenant isolation; tổng ledger khớp; missing revenue không giả."
+  },
+  {
+    "id": "P6-04-FE",
+    "owner": "dev-01",
+    "phase": 6,
+    "parent": "P6-04",
+    "dependsOn": [
+      "P6-C",
+      "P6-03-FE"
+    ],
+    "deliverable": "Cost/ROI report, memory summaries và bộ lọc workspace.",
+    "acceptance": "Số chi phí estimated/actual tách rõ; thiếu doanh thu N/A."
+  },
+  {
+    "id": "P6-G",
+    "owner": "tech-lead",
+    "phase": 6,
+    "parent": null,
+    "dependsOn": [
+      "P6-C",
+      "P6-01-BE",
+      "P6-01-FE",
+      "P6-02-BE",
+      "P6-02-FE",
+      "P6-03-BE",
+      "P6-03-FE",
+      "P6-04-BE",
+      "P6-04-FE"
+    ],
+    "deliverable": "Integration gate Growth & Optimization: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P7-C",
+    "owner": "dev-02",
+    "phase": 7,
+    "parent": null,
+    "dependsOn": [
+      "P6-G"
+    ],
+    "deliverable": "Contract freeze: Brand kit, character, timeline edits, localization lineage, batch edit. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P7-01-BE",
+    "owner": "dev-02",
+    "phase": 7,
+    "parent": "P7-01",
+    "dependsOn": [
+      "P7-C"
+    ],
+    "deliverable": "Asset metadata, rights, retention, reference permissions.",
+    "acceptance": "Cross-tenant asset denied; protected references không cleanup."
+  },
+  {
+    "id": "P7-01-FE",
+    "owner": "dev-01",
+    "phase": 7,
+    "parent": "P7-01",
+    "dependsOn": [
+      "P7-C"
+    ],
+    "deliverable": "Brand Kit và Character/Style/Asset Library.",
+    "acceptance": "Tìm, chọn reference; trạng thái rights unknown chặn publish."
+  },
+  {
+    "id": "P7-02-BE",
+    "owner": "dev-02",
+    "phase": 7,
+    "parent": "P7-02",
+    "dependsOn": [
+      "P7-C",
+      "P7-01-BE"
+    ],
+    "deliverable": "Timeline version schema, edit commands, deterministic rerender.",
+    "acceptance": "Unsupported edit reject; undo tạo revision, không đổi bản cũ."
+  },
+  {
+    "id": "P7-02-FE",
+    "owner": "dev-01",
+    "phase": 7,
+    "parent": "P7-02",
+    "dependsOn": [
+      "P7-C",
+      "P7-01-FE"
+    ],
+    "deliverable": "Timeline editor, undo/redo và AI edit preview.",
+    "acceptance": "Chỉnh clip/subtitle, undo, xem diff trước áp dụng."
+  },
+  {
+    "id": "P7-03-BE",
+    "owner": "dev-02",
+    "phase": 7,
+    "parent": "P7-03",
+    "dependsOn": [
+      "P7-C",
+      "P7-02-BE"
+    ],
+    "deliverable": "Localization adapter mock, subtitle/voice artifact lineage, timing validation.",
+    "acceptance": "Variant giữ liên kết nguồn; duration validation; không clone voice trái quyền."
+  },
+  {
+    "id": "P7-03-FE",
+    "owner": "dev-01",
+    "phase": 7,
+    "parent": "P7-03",
+    "dependsOn": [
+      "P7-C",
+      "P7-02-FE"
+    ],
+    "deliverable": "Localization setup, preview voice/subtitle variants.",
+    "acceptance": "Hiện source/variant lineage và locale riêng."
+  },
+  {
+    "id": "P7-04-BE",
+    "owner": "dev-02",
+    "phase": 7,
+    "parent": "P7-04",
+    "dependsOn": [
+      "P7-C",
+      "P7-03-BE"
+    ],
+    "deliverable": "Versioned batch changes, partial failure, approvals invalidation.",
+    "acceptance": "Item lỗi không rollback item thành công; idempotent, không đăng bản chưa duyệt."
+  },
+  {
+    "id": "P7-04-FE",
+    "owner": "dev-01",
+    "phase": 7,
+    "parent": "P7-04",
+    "dependsOn": [
+      "P7-C",
+      "P7-03-FE"
+    ],
+    "deliverable": "Batch Edit chọn nhiều video, xem tác động và duyệt lại.",
+    "acceptance": "Preview item-level changes; xác nhận; báo kết quả từng item."
+  },
+  {
+    "id": "P7-G",
+    "owner": "tech-lead",
+    "phase": 7,
+    "parent": null,
+    "dependsOn": [
+      "P7-C",
+      "P7-01-BE",
+      "P7-01-FE",
+      "P7-02-BE",
+      "P7-02-FE",
+      "P7-03-BE",
+      "P7-03-FE",
+      "P7-04-BE",
+      "P7-04-FE"
+    ],
+    "deliverable": "Integration gate Advanced Creative Studio: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  },
+  {
+    "id": "P8-C",
+    "owner": "dev-02",
+    "phase": 8,
+    "parent": null,
+    "dependsOn": [
+      "P7-G"
+    ],
+    "deliverable": "Contract freeze: Plan/credit, worker/backup read model, NextAI adapter, publishing templates. Propose API/schema and versioned mock examples; Dev1 + Tech Lead review.",
+    "acceptance": "PR approved by Dev1 and designated integration owner; schema/examples validated; shared contract version recorded before parallel work."
+  },
+  {
+    "id": "P8-01-BE",
+    "owner": "dev-02",
+    "phase": 8,
+    "parent": "P8-01",
+    "dependsOn": [
+      "P8-C"
+    ],
+    "deliverable": "Tenant isolation, RBAC, plan limits and tests.",
+    "acceptance": "T02 và quota plan; không vượt quyền qua ID tùy ý."
+  },
+  {
+    "id": "P8-01-FE",
+    "owner": "dev-01",
+    "phase": 8,
+    "parent": "P8-01",
+    "dependsOn": [
+      "P8-C"
+    ],
+    "deliverable": "Workspace/team roles, usage limits và gói dịch vụ UI.",
+    "acceptance": "Vai trò Viewer không thấy thao tác sửa; backend là nguồn quyền thật."
+  },
+  {
+    "id": "P8-02-BE",
+    "owner": "dev-02",
+    "phase": 8,
+    "parent": "P8-02",
+    "dependsOn": [
+      "P8-C",
+      "P8-01-BE"
+    ],
+    "deliverable": "Credit ledger, idempotent mock payment webhook, reservation.",
+    "acceptance": "Webhook replay không cộng credit đôi; no charge thật."
+  },
+  {
+    "id": "P8-02-FE",
+    "owner": "dev-01",
+    "phase": 8,
+    "parent": "P8-02",
+    "dependsOn": [
+      "P8-C",
+      "P8-01-FE"
+    ],
+    "deliverable": "Billing UI/credit ledger mô phỏng và trạng thái webhook.",
+    "acceptance": "Nhãn simulation; balance không âm; không thu tiền thật."
+  },
+  {
+    "id": "P8-03-BE",
+    "owner": "dev-02",
+    "phase": 8,
+    "parent": "P8-03",
+    "dependsOn": [
+      "P8-C",
+      "P8-02-BE"
+    ],
+    "deliverable": "Worker pools, lease reclaim, backup/restore rehearsal.",
+    "acceptance": "Restart/mất worker và restore test DB tạm; no duplicate publish."
+  },
+  {
+    "id": "P8-03-FE",
+    "owner": "dev-01",
+    "phase": 8,
+    "parent": "P8-03",
+    "dependsOn": [
+      "P8-C",
+      "P8-02-FE"
+    ],
+    "deliverable": "Worker Monitor, health, pause/drain và trạng thái backup.",
+    "acceptance": "Worker offline/lease expiry hiển thị rõ; hành động cần quyền."
+  },
+  {
+    "id": "P8-04-BE",
+    "owner": "dev-02",
+    "phase": 8,
+    "parent": "P8-04",
+    "dependsOn": [
+      "P8-C",
+      "P8-03-BE"
+    ],
+    "deliverable": "NextAI adapter interface, mock SSO/billing, template isolation.",
+    "acceptance": "T11 standalone pass; không giả xác minh SDK thật; package docs."
+  },
+  {
+    "id": "P8-04-FE",
+    "owner": "dev-01",
+    "phase": 8,
+    "parent": "P8-04",
+    "dependsOn": [
+      "P8-C",
+      "P8-03-FE"
+    ],
+    "deliverable": "Integration settings, NextAI optional, marketplace placeholder gated.",
+    "acceptance": "Standalone hoạt động khi NextAI offline; feature chưa có nhãn unavailable."
+  },
+  {
+    "id": "P8-G",
+    "owner": "tech-lead",
+    "phase": 8,
+    "parent": null,
+    "dependsOn": [
+      "P8-C",
+      "P8-01-BE",
+      "P8-01-FE",
+      "P8-02-BE",
+      "P8-02-FE",
+      "P8-03-BE",
+      "P8-03-FE",
+      "P8-04-BE",
+      "P8-04-FE"
+    ],
+    "deliverable": "Integration gate SaaS & Expansion: review contract compatibility, merge and run real FE+BE using mock external adapters.",
+    "acceptance": "All prerequisites DONE, integrated commit and exact commands/results recorded in report; security/tenant/cost checks passed; real external verification separate; owner approves phase gate."
+  }
+]
