@@ -1,3 +1,5 @@
+> Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](docs/P1_LOCAL.md) và [giới hạn](reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
+
 # Kiểm thử và nghiệm thu
 
 P1 tạo script ở gốc cho lint, typecheck, test, build, test:e2e. Trước đó các lệnh pnpm là mục tiêu, không báo đã chạy. Dùng dữ liệu tổng hợp, đồng hồ cố định, database riêng và adapter giả mặc định. Ghi phiên bản công cụ, lệnh, mã thoát và bằng chứng đã che thông tin riêng.

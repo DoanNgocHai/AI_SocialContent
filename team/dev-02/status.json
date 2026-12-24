@@ -2,7 +2,7 @@
   "P1-C": {
     "state": "IN_PROGRESS",
     "evidence": [],
-    "note": ""
+    "note": "Local draft f8e309e, integration a03aae7. Await independent review and PR."
   },
   "P1-01-BE": {
     "state": "TODO",

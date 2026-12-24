@@ -1,3 +1,5 @@
+> Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](../docs/P1_LOCAL.md) và [giới hạn](../reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
+
 # Khởi động cho 2 Dev
 Giải nén **một** bản, tạo remote Monorepo chung; không gửi hai source ZIP độc lập. Chủ repo xác nhận phân vai, quyền repo và người duyệt Tech Lead. Tạo develop từ initial docs commit. Hai Dev clone riêng hoặc worktree riêng. Dùng cùng commit baseline. Chưa có app production, chưa có remote được cấu hình.
 ## Dev1 — prompt cho Codex

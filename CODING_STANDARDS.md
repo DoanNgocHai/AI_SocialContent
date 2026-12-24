@@ -9,3 +9,7 @@
 
 ## Quyền sở hữu và review
 Xem [team ownership](team/OWNERSHIP.md). Không ghi đè shared state hoặc lockfile; chỉnh contract bằng PR có review. Ghi ID task và bằng chứng theo role, không sửa tiến độ người khác.
+
+## Công cụ P1
+
+Dùng TypeScript strict, NodeNext cho backend và bundler cho Next. Biome kiểm lint, .editorconfig quy định LF, UTF-8 và thụt lề. Chạy pnpm exec biome format --write trên tệp vừa sửa, pnpm lint, pnpm typecheck, pnpm test, pnpm build và test tích hợp liên quan trước PR. Thay đổi DTO cần cập nhật OpenAPI, fixture và test cùng lúc.

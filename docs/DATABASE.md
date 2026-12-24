@@ -1,3 +1,5 @@
+> Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](../docs/P1_LOCAL.md) và [giới hạn](../reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
+
 # Mô hình quan hệ đề xuất
 
 Mỗi bảng nghiệp vụ mang workspace_id, id, created_at, updated_at. Dùng khóa ngoại ghép (workspace_id, id) cho liên kết nội bộ. Unique trong bảng dưới đây luôn bao gồm workspace_id trừ danh tính toàn cục.

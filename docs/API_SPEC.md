@@ -1,3 +1,5 @@
+> Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](../docs/P1_LOCAL.md) và [giới hạn](../reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
+
 # Hợp đồng API dự thảo
 
 Gốc /api/v1/workspaces/{workspaceId}. Xác thực người dùng, xác minh membership và quyền trên tài nguyên. Lệnh tạo nhận Idempotency-Key. Nếu cùng khóa và payload, trả lại kết quả cũ. Payload khác trả 409. Lệnh nền trả 202 kèm runId. Phân trang bằng cursor.

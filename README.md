@@ -1,3 +1,7 @@
+# NextSocial AI · P1 local · 24/12/2026
+
+Ứng viên nền tảng đã kiểm thử tại a03aae7. Bắt đầu từ [hướng dẫn local](docs/P1_LOCAL.md) và [báo cáo P1](reports/P1.md). Cần reviewer cho P1-C và baseline trước khi chia luồng. Phần starter bên dưới ghi bối cảnh trước triển khai.
+
 # NextSocial AI · Dual Dev Codex Starter Kit v3.0
 Xem [bản đồ đặc tả](specs/README.md) và [biên bản kiểm tra](reports/VALIDATION-v3.md). Giữ nguyên 80 ticket và trạng thái v2.0. Không ghi đè workspace đang làm việc.
 Bộ tài liệu phát triển cho 2 Dev cùng Monorepo, Codex theo role và một phiên AI Tech Lead điều phối. Đây chưa phải mã nguồn ứng dụng production. Giữ prototype v2.1 nguyên bản trong reference.
