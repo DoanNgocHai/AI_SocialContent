@@ -1,0 +1,37 @@
+{
+  "Session": {
+    "userId": "u1",
+    "workspaceIds": [
+      "w1",
+      "w2"
+    ]
+  },
+  "WorkspacePage": {
+    "items": [
+      {
+        "id": "w1",
+        "name": "Bếp Việt",
+        "role": "OWNER"
+      },
+      {
+        "id": "w2",
+        "name": "Studio",
+        "role": "ANALYST"
+      }
+    ],
+    "nextCursor": null
+  },
+  "Health": {
+    "status": "ready",
+    "services": {
+      "postgres": true,
+      "redis": true
+    }
+  },
+  "ApiError": {
+    "code": "FORBIDDEN",
+    "message": "Không có quyền",
+    "requestId": "mock-1",
+    "retryable": false
+  }
+}
