@@ -1,10 +1,15 @@
 from pathlib import Path
-import re,json
+import re,json,os
 from team_status import load
 root=Path(__file__).resolve().parents[1]
 def check(ok,msg):
  if not ok: raise SystemExit(msg)
-docs=list(root.rglob('*.md'))
+def sources(pattern):
+ for folder,dirs,files in os.walk(root):
+  dirs[:]=[d for d in dirs if d not in {'.git','.venv','node_modules','dist','.next','.turbo','var','coverage'}]
+  for f in files:
+   if f.endswith(pattern): yield Path(folder)/f
+docs=list(sources('.md'))
 for path in docs:
  for url in re.findall(r'\]\(([^)]+)\)',path.read_text(encoding='utf8')):
   if '://' not in url and not url.startswith('#'):
@@ -15,13 +20,13 @@ for f in skills:
  check(f.read_text(encoding='utf8').startswith('---\nname: '+f.parent.name+'\ndescription: '),str(f))
 tasks,status=load()
 parents={f'P{i}-{j:02}' for i in range(1,9) for j in range(1,5)}
-check(set(re.findall(r'^- \*\*(P\d+-\d+)\*\*',(root/'TASKS.md').read_text(),re.M))==parents,'Missing parents')
+check(set(re.findall(r'^- \*\*(P\d+-\d+)\*\*',(root/'TASKS.md').read_text(encoding='utf8'),re.M))==parents,'Missing parents')
 check(len(tasks)==80,'Task count')
 for parent in parents:
  check({t['id'] for t in tasks if t['parent']==parent}=={parent+'-FE',parent+'-BE'},parent)
-for f in root.rglob('*.json'):
- json.loads(f.read_text())
-api=json.loads((root/'specs/openapi.json').read_text())
+for f in sources('.json'):
+ json.loads(f.read_text(encoding='utf8'))
+api=json.loads((root/'specs/openapi.json').read_text(encoding='utf8'))
 def refs(o):
  if isinstance(o,dict):
   for k,v in o.items():

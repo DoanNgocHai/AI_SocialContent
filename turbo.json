@@ -20,5 +20,10 @@
         "generate"
       ]
     }
-  }
+  },
+  "globalPassThroughEnv": [
+    "APP_BASE_URL",
+    "API_BASE_URL",
+    "NEXT_TELEMETRY_DISABLED"
+  ]
 }

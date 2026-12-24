@@ -5,12 +5,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ROLES = ('dev-01','dev-02','tech-lead')
 STATES = {'TODO','IN_PROGRESS','REVIEW','DONE','BLOCKED'}
 def load():
-    tasks = json.loads((ROOT/'team/tasks.json').read_text())
+    tasks = json.loads((ROOT/'team/tasks.json').read_text(encoding='utf8'))
     by_id = {t['id']:t for t in tasks}
     assert len(tasks) == len(by_id), 'Duplicate task ID'
     status = {}
     for role in ROLES:
-        role_status=json.loads((ROOT/'team'/role/'status.json').read_text())
+        role_status=json.loads((ROOT/'team'/role/'status.json').read_text(encoding='utf8'))
         assert set(role_status)=={t['id'] for t in tasks if t['owner']==role}, f'Owner/status mismatch {role}'
         status.update(role_status)
     seen=set(); active=set()

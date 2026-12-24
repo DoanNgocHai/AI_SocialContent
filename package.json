@@ -10,7 +10,7 @@
     "migrate": "pnpm --filter @ns/database migrate",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "biome lint apps packages tests scripts/init-env.mjs",
+    "lint": "biome lint apps packages tests scripts/init-env.mjs scripts/check-restart.mjs scripts/check-dashboard.mjs",
     "test": "pnpm --filter @ns/contracts build && node --test tests/backend/*.test.mjs",
     "test:e2e": "node --test tests/integration/*.test.mjs"
   },

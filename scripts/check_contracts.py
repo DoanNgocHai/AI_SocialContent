@@ -3,7 +3,7 @@ import json,graphlib,copy
 from jsonschema import Draft202012Validator as V,FormatChecker
 from openapi_spec_validator import validate
 base=Path(__file__).resolve().parents[1]/'specs'
-def load(f):return json.loads((base/(f+'.json')).read_text())
+def load(f):return json.loads((base/(f+'.json')).read_text(encoding='utf8'))
 def check(condition,why):
  if not condition: raise ValueError(why)
 a=load('openapi');validate(a)
@@ -44,3 +44,13 @@ for kind in ['duplicate','port','send','missing','cycle']:
  except ValueError:continue
  raise RuntimeError('accepted '+kind)
 print('PASS · OpenAPI 3.1, fixtures, graph, 5 invalid graphs rejected')
+
+# Validate the public P1 examples against the actual response definitions.
+from referencing import Registry,Resource
+from referencing.jsonschema import DRAFT202012
+resources=Registry().with_resource('urn:ns:api', Resource.from_contents(a,default_specification=DRAFT202012))
+for name,route in [('Session','session'),('WorkspacePage','workspaces'),('Health','ready'),('ApiError','session')]:
+ status='401' if name=='ApiError' else '200'
+ ref='urn:ns:api#/paths/~1api~1v1~1'+route+'/get/responses/'+status+'/content/application~1json/schema'
+ V({'$ref':ref},registry=resources).validate(load('fixtures/p1')[name])
+print('PASS P1 fixture responses')

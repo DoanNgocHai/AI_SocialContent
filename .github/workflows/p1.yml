@@ -1,0 +1,30 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: ns-p1-ci
+      NEXT_TELEMETRY_DISABLED: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install openapi-spec-validator==0.9.0 jsonschema==4.26.0
+      - run: python scripts/check_pack.py && python scripts/check_contracts.py
+      - run: npm install -g pnpm@10.34.10
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+      - run: node scripts/init-env.mjs
+      - run: docker compose config --quiet && docker compose build api && docker compose up -d --wait
+      - run: pnpm test:e2e && node scripts/check-restart.mjs && pnpm test:e2e
+      - if: always()
+        run: docker compose down
