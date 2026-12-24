@@ -1,5 +1,58 @@
 name: nextsocial-dev
+x-runtime: &runtime
+  image: nextsocial-p1:local
+  init: true
+  restart: unless-stopped
+x-db: &db
+  DATABASE_URL: postgresql://${POSTGRES_USER:-nextsocial}:${POSTGRES_PASSWORD:?required}@postgres:5432/${POSTGRES_DB:-nextsocial}
+  REDIS_URL: redis://redis:6379
+  EXTERNAL_MODE: ${EXTERNAL_MODE:-simulation}
+  AI_COST_POLICY: ${AI_COST_POLICY:-FREE_ONLY}
+  PUBLISH_LIVE_ENABLED: "${PUBLISH_LIVE_ENABLED:-false}"
 services:
+  api:
+    <<: *runtime
+    build: .
+    command: ["sh","-ec","pnpm migrate && exec node apps/api/dist/index.js"]
+    environment:
+      <<: *db
+      SESSION_SECRET: ${SESSION_SECRET:?required}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+    ports: ["127.0.0.1:${API_PORT:-4000}:4000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4000/api/v1/ready').then(r=>process.exit(+!r.ok))"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+  worker:
+    <<: *runtime
+    command: ["node","apps/worker/dist/index.js"]
+    environment:
+      <<: *db
+      WORKER_CONCURRENCY: "${WORKER_CONCURRENCY:-1}"
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","const q=new (require('bullmq').Queue)('ns-p1',{connection:{url:process.env.REDIS_URL}});q.getWorkers().then(w=>process.exit(+!w.length))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  web:
+    <<: *runtime
+    command: ["node","apps/web/node_modules/next/dist/bin/next","start","apps/web","-H","0.0.0.0"]
+    environment:
+      API_BASE_URL: http://api:4000
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/dashboard').then(r=>process.exit(+!r.ok))"]
+      interval: 8s
+      timeout: 6s
+      retries: 8
   postgres:
     image: postgres:16-alpine
     environment:
