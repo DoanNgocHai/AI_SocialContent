@@ -14,3 +14,9 @@ var/
 
 *.tsbuildinfo
 next-env.d.ts
+
+# Local tooling, disposable clones and editor state
+/.local/
+/.ns-verify-p1/
+/.vscode/
+/.github/modernize/.runtime/

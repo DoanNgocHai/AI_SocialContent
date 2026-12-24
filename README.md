@@ -11,9 +11,9 @@ Bộ tài liệu phát triển cho 2 Dev cùng Monorepo, Codex theo role và m�
 3. Dev2 làm P1-C → P1-01-BE baseline; Dev1 review C và làm FE sau baseline; Lead theo dõi gate.
 4. Chạy `python3 scripts/check_pack.py` kiểm tra bộ tài liệu; `python3 scripts/team_status.py` xem READY và blockers. Các script dùng Python stdlib, không cài dependency.
 ## Tài liệu
-- [Bối cảnh](PROJECT_CONTEXT.md), [Quyết định](DECISIONS.md), [Kiến trúc](ARCHITECTURE.md).
+- [Bối cảnh](docs/project/PROJECT_CONTEXT.md), [Quyết định](docs/engineering/DECISIONS.md), [Kiến trúc](docs/engineering/ARCHITECTURE.md).
 - [Nghiệp vụ](docs/PRD.md), [API](docs/API_SPEC.md), [Data](docs/DATABASE.md), [UI](docs/UI_UX.md).
 - [AI](docs/AI_GATEWAY.md), [Workflow](docs/WORKFLOW_ENGINE.md), [Skill](docs/SKILL_ENGINE.md), [Video](docs/VIDEO_ENGINE.md).
-- [Roadmap](ROADMAP.md), [Tasks](TASKS.md), [Testing](TESTING.md), [Specs](specs/README.md), [Skills](docs/SKILLS.md).
+- [Roadmap](docs/project/ROADMAP.md), [Tasks](docs/project/TASKS.md), [Testing](docs/engineering/TESTING.md), [Specs](specs/README.md), [Skills](docs/SKILLS.md).
 - [Team rules](team/TEAM_RULES.md), [Ownership](team/OWNERSHIP.md), [Dependencies](team/DEPENDENCIES.md), [Integration](team/INTEGRATION_PLAN.md).
 - [DEV 1](team/dev-01/AGENTS.md), [DEV 2](team/dev-02/AGENTS.md), [Tech Lead](team/tech-lead/AGENTS.md).

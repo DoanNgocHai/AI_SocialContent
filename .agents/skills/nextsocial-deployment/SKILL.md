@@ -5,7 +5,7 @@ description: Dùng trong NextSocial AI khi cần chuẩn bị Docker Compose ho�
 
 # nextsocial-deployment
 
-Đọc [tài liệu liên quan](../../../ARCHITECTURE.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
+Đọc [tài liệu liên quan](../../../docs/engineering/ARCHITECTURE.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
 
 1. Kiểm tra cấu hình, secret, volume, health check và phiên bản migration.
 2. Triển khai thay đổi nhỏ nhất đáp ứng tiêu chí của việc đang làm. Dùng dữ liệu thử cô lập.

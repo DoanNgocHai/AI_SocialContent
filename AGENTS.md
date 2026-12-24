@@ -1,6 +1,6 @@
 # Codex — NextSocial AI Dual Dev v3
 Phản hồi tiếng Việt; giữ định danh kỹ thuật. Đọc [team/START_HERE.md](team/START_HERE.md). Xác nhận đang làm vai trò dev-01, dev-02 hoặc tech-lead; nếu chưa rõ hỏi. Sau đó đọc AGENTS.md, TASKS.md, PROGRESS.md, HANDOFF.md của vai trò được giao và các quy tắc team. Không tự chọn vai trò hay chiếm task của Dev khác.
-- Đọc PROJECT_CONTEXT.md, DECISIONS.md, ARCHITECTURE.md, CODING_STANDARDS.md, TESTING.md và Skill phù hợp qua docs/SKILLS.md. Xem specs theo phạm vi; draft không phải code đã xác minh.
+- Đọc docs/project/PROJECT_CONTEXT.md, docs/engineering/DECISIONS.md, docs/engineering/ARCHITECTURE.md, docs/engineering/CODING_STANDARDS.md, docs/engineering/TESTING.md và Skill phù hợp qua docs/SKILLS.md. Xem specs theo phạm vi; draft không phải code đã xác minh.
 - Kiểm tra Git, thay đổi người dùng, dependency và status qua `python3 scripts/team_status.py --role <role>`. Chọn một task READY có đủ điều kiện. Nếu blocked, review/hỗ trợ bằng đề xuất; không ghi DONE giả, không vượt owner.
 - Ghi IN_PROGRESS vào status.json của vai trò, task branch riêng. Chạy kiểm thử và giữ log đã che secret; sửa nguyên nhân gốc. Ghi REVIEW khi có PR. DONE chỉ sau merge vào develop, có evidence commit + lệnh/kết quả; block ghi note rõ. Không ghi đè progress/handoff của người khác.
 - Đối chiếu code và state thực tế trước khi tiếp tục. Mỗi phiên lưu tiến độ riêng và bước tiếp theo. Tech Lead duy trì tổng quan/gate, không auto-authorize merge. Đọc [team/TEAM_RULES.md](team/TEAM_RULES.md) và [team/OWNERSHIP.md](team/OWNERSHIP.md).

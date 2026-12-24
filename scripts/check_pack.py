@@ -6,7 +6,7 @@ def check(ok,msg):
  if not ok: raise SystemExit(msg)
 def sources(pattern):
  for folder,dirs,files in os.walk(root):
-  dirs[:]=[d for d in dirs if d not in {'.git','.venv','node_modules','dist','.next','.turbo','var','coverage'}]
+  dirs[:]=[d for d in dirs if d not in {'.git','.local','.ns-verify-p1','.vscode','.runtime','.venv','node_modules','dist','.next','.turbo','var','coverage'}]
   for f in files:
    if f.endswith(pattern): yield Path(folder)/f
 docs=list(sources('.md'))
@@ -20,7 +20,7 @@ for f in skills:
  check(f.read_text(encoding='utf8').startswith('---\nname: '+f.parent.name+'\ndescription: '),str(f))
 tasks,status=load()
 parents={f'P{i}-{j:02}' for i in range(1,9) for j in range(1,5)}
-check(set(re.findall(r'^- \*\*(P\d+-\d+)\*\*',(root/'TASKS.md').read_text(encoding='utf8'),re.M))==parents,'Missing parents')
+check(set(re.findall(r'^- \*\*(P\d+-\d+)\*\*',(root/'docs/project/TASKS.md').read_text(encoding='utf8'),re.M))==parents,'Missing parents')
 check(len(tasks)==80,'Task count')
 for parent in parents:
  check({t['id'] for t in tasks if t['parent']==parent}=={parent+'-FE',parent+'-BE'},parent)

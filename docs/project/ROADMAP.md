@@ -51,4 +51,4 @@ Rà soát phân quyền tenant, vai trò và hạn mức gói. Kiểm thử cred
 Nghiệm thu bằng T01, T02, T08, T09, T11 cùng bằng chứng cho từng việc P8.
 
 ## Điều phối theo nhóm
-Giữ 8 Phase và 32 mục cha; mỗi Phase có contract C, 4 FE + 4 BE và gate G. Xem [phụ thuộc](team/DEPENDENCIES.md). P4 MVP simulation vẫn không thay thế xác minh connector thật.
+Giữ 8 Phase và 32 mục cha; mỗi Phase có contract C, 4 FE + 4 BE và gate G. Xem [phụ thuộc](../../team/DEPENDENCIES.md). P4 MVP simulation vẫn không thay thế xác minh connector thật.

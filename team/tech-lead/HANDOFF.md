@@ -7,3 +7,5 @@ Kết thúc mỗi phiên: ghi task đang làm, branch/commit, diff, bằng chứ
 ## 24/12/2026 · Tiếp tục điều phối
 
 Xem [báo cáo](../../reports/P1.md) cho a03aae7 và danh sách xung đột. Xác nhận quyền reviewer, review contract và migration độc lập, giao lại apps/web cho Dev 1 sau baseline. P1-G chưa READY. Không khởi động P2. Khi đủ dependency, chạy CI trên develop tích hợp và cập nhật biên bản.
+
+M? tr?c ti?p th? m?c NextSocial ch?a .git v? package.json. Xem [b?n giao chung](../../docs/project/HANDOFF.md). C?ng c? v? b?n clone ki?m th? c? ? .local ch? d?ng c?c b?.

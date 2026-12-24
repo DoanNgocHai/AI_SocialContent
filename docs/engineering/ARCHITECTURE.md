@@ -20,4 +20,4 @@ API kiểm tra membership rồi ghi thay đổi và outbox trong một giao dị
 Bắt đầu bằng Compose với web, API, worker, PostgreSQL, Redis và volume phát triển. Lưu artifact qua StorageAdapter. Khi mở rộng, chuyển sang S3 tương thích và tách nhóm worker CPU/GPU theo loại job. Dùng URL tạm cho tệp riêng. Không đặt khóa nhà cung cấp trên máy khách. Tách lớp NextAIAdapter để mất kết nối NextAI vẫn chạy ở chế độ standalone.
 
 ## Ranh giới 2 Dev
-Dev1 sở hữu web/UI và mock client. Dev2 sở hữu API, worker, database, packages/contracts và lockfile. Tech Lead quản lý gate, không phải process trong runtime. [Ownership](team/OWNERSHIP.md), [Integration](team/INTEGRATION_PLAN.md). Schema và API v2 là draft cần khóa qua contract gate.
+Dev1 sở hữu web/UI và mock client. Dev2 sở hữu API, worker, database, packages/contracts và lockfile. Tech Lead quản lý gate, không phải process trong runtime. [Ownership](../../team/OWNERSHIP.md), [Integration](../../team/INTEGRATION_PLAN.md). Schema và API v2 là draft cần khóa qua contract gate.

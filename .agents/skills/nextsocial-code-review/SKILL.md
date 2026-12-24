@@ -5,7 +5,7 @@ description: Dùng trong NextSocial AI khi cần rà soát thay đổi trước 
 
 # nextsocial-code-review
 
-Đọc [tài liệu liên quan](../../../CODING_STANDARDS.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
+Đọc [tài liệu liên quan](../../../docs/engineering/CODING_STANDARDS.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
 
 1. Đọc diff và truy ngược tác động tới tenant, ngân sách, quyền đăng và dữ liệu.
 2. Triển khai thay đổi nhỏ nhất đáp ứng tiêu chí của việc đang làm. Dùng dữ liệu thử cô lập.

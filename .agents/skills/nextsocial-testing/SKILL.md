@@ -5,7 +5,7 @@ description: Dùng trong NextSocial AI khi cần xây kiểm thử hoặc nghi�
 
 # nextsocial-testing
 
-Đọc [tài liệu liên quan](../../../TESTING.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
+Đọc [tài liệu liên quan](../../../docs/engineering/TESTING.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
 
 1. Ánh xạ tiêu chí sang fixture và kết quả mong đợi.
 2. Triển khai thay đổi nhỏ nhất đáp ứng tiêu chí của việc đang làm. Dùng dữ liệu thử cô lập.

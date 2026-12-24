@@ -8,7 +8,7 @@
 - Thêm test cho đường thành công, lỗi và chạy lại. Mọi thay đổi API cập nhật ví dụ và bên gọi cùng lúc. Ghim phiên bản công cụ đã kiểm tra trong manifest và lockfile.
 
 ## Quyền sở hữu và review
-Xem [team ownership](team/OWNERSHIP.md). Không ghi đè shared state hoặc lockfile; chỉnh contract bằng PR có review. Ghi ID task và bằng chứng theo role, không sửa tiến độ người khác.
+Xem [team ownership](../../team/OWNERSHIP.md). Không ghi đè shared state hoặc lockfile; chỉnh contract bằng PR có review. Ghi ID task và bằng chứng theo role, không sửa tiến độ người khác.
 
 ## Công cụ P1
 

@@ -1,4 +1,4 @@
-> Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](docs/P1_LOCAL.md) và [giới hạn](reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
+> Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](../P1_LOCAL.md) và [giới hạn](../../reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
 
 # Kiểm thử và nghiệm thu
 

@@ -5,7 +5,7 @@ description: Dùng trong NextSocial AI khi cần thiết kế ranh giới module
 
 # nextsocial-architecture
 
-Đọc [tài liệu liên quan](../../../ARCHITECTURE.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
+Đọc [tài liệu liên quan](../../../docs/engineering/ARCHITECTURE.md) và [quy tắc dự án](../../../AGENTS.md). Xác định ID việc trong danh mục TASKS.md của vai trò.
 
 1. Vẽ đường đi của một lệnh từ API đến worker và xác định chủ sở hữu dữ liệu.
 2. Triển khai thay đổi nhỏ nhất đáp ứng tiêu chí của việc đang làm. Dùng dữ liệu thử cô lập.
