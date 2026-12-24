@@ -1,0 +1,27 @@
+{
+  "name": "nextsocial",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "generate": "pnpm --filter @ns/database generate",
+    "migrate": "pnpm --filter @ns/database migrate",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome lint apps packages tests scripts/init-env.mjs",
+    "test": "pnpm --filter @ns/contracts build && node --test tests/backend/*.test.mjs",
+    "test:e2e": "node --test tests/integration/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "turbo": "2.11.17",
+    "@types/node": "24.10.1",
+    "@biomejs/biome": "2.6.12",
+    "bullmq": "6.9.1",
+    "@ns/contracts": "workspace:*",
+    "@ns/database": "workspace:*",
+    "ioredis": "6.2.0"
+  }
+}
