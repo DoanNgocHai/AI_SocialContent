@@ -2,7 +2,7 @@
   "P1-01-FE": {
     "state": "TODO",
     "evidence": [],
-    "note": ""
+    "note": "Chờ P1-C và P1-01-BE merge vào develop và có DONE evidence. Review P1-C của Dev 1 ở PROGRESS.md và HANDOFF.md."
   },
   "P1-02-FE": {
     "state": "TODO",
