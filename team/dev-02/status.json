@@ -2,7 +2,7 @@
   "P1-C": {
     "state": "IN_PROGRESS",
     "evidence": [],
-    "note": "Local draft f8e309e, integration a03aae7. Await independent review and PR."
+    "note": "Local PR draft on feature/dev-02/P1-C from f8e309e. OpenAPI 0.3.1-p1.1 verification in PROGRESS.md. Waiting for Dev 1 re-review, integration approval and configured remote."
   },
   "P1-01-BE": {
     "state": "TODO",

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "NextSocial AI MVP contract draft",
-    "version": "0.3.1-p1.0",
+    "version": "0.3.1-p1.1",
     "description": "Draft for mock-first internal integration; freeze and verify per phase. Not deployed. External handling remains mock."
   },
   "servers": [
@@ -22,61 +22,27 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "API liveness. Does not probe PostgreSQL or Redis.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Quota exceeded",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Health"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "ready"
+                        },
+                        "services": {
+                          "const": {
+                            "api": true
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -91,7 +57,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Active session metadata.",
             "content": {
               "application/json": {
                 "schema": {
@@ -101,56 +67,79 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Session cookie missing, invalid, expired or revoked.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHORIZED"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "429": {
-            "description": "Quota exceeded",
+            "description": "Request rate limit exceeded. Wait before retrying.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "RATE_LIMIT"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           }
-        }
+        },
+        "description": "Reads the active session and the user's current workspace memberships. Browser clients use the same hostname for web and API and send credentials: include."
       },
       "post": {
         "operationId": "login",
@@ -161,34 +150,203 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Must equal the origin of the configured APP_BASE_URL. Browsers send this header automatically."
           },
           {
             "name": "X-NextSocial",
             "in": "header",
             "required": true,
             "schema": {
-              "const": "1"
-            }
+              "const": "1",
+              "type": "string"
+            },
+            "description": "Browser client must send this header along with credentials: include."
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Session established. Browser clients receive and send the cookie on API requests.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Session"
                 }
               }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Sets nextsocial_session with Max-Age=28800 (8 hours). Host-only cookie scoped to Path=/api/v1, HttpOnly and SameSite=Strict. Secure when the configured app origin uses HTTPS.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
-          "default": {
-            "description": "Request rejected",
+          "400": {
+            "description": "Malformed JSON body.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "BAD_REQUEST"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Email or password did not match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHORIZED"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin differs from the configured app origin or X-NextSocial is missing or differs from 1.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "FORBIDDEN"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the server limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "TOO_LARGE"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Login body does not match the Login schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INVALID_INPUT"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate limit exceeded. Wait before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "RATE_LIMIT"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -215,27 +373,124 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Must equal the origin of the configured APP_BASE_URL. Browsers send this header automatically."
           },
           {
             "name": "X-NextSocial",
             "in": "header",
             "required": true,
             "schema": {
-              "const": "1"
-            }
+              "const": "1",
+              "type": "string"
+            },
+            "description": "Browser client must send this header along with credentials: include."
           }
         ],
         "responses": {
           "204": {
-            "description": "Success"
+            "description": "Active session revoked. Empty response body.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Expires nextsocial_session. Host-only cookie scoped to Path=/api/v1, HttpOnly and SameSite=Strict. Secure when the configured app origin uses HTTPS.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
-          "default": {
-            "description": "Request rejected",
+          "401": {
+            "description": "Session cookie missing, invalid, expired or revoked.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHORIZED"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin differs from the configured app origin or X-NextSocial is missing or differs from 1.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "FORBIDDEN"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate limit exceeded. Wait before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "RATE_LIMIT"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -251,85 +506,116 @@
             "name": "cursor",
             "in": "query",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Pass the previous nextCursor as a single query value. Omit on the first page."
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Up to 20 workspaces for the current user ordered by workspace ID. A null nextCursor indicates the last page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Workspace"
-                      }
-                    },
-                    "nextCursor": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "items",
-                    "nextCursor"
-                  ]
+                  "$ref": "#/components/schemas/WorkspacePage"
                 }
               }
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Session cookie missing, invalid, expired or revoked.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHORIZED"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "422": {
-            "description": "Validation error",
+            "description": "Cursor is empty, repeated or longer than 128 characters.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INVALID_INPUT"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "429": {
-            "description": "Quota exceeded",
+            "description": "Request rate limit exceeded. Wait before retrying.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "RATE_LIMIT"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -3654,37 +3940,102 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "PostgreSQL and Redis are ready.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Health"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "ready"
+                        },
+                        "services": {
+                          "const": {
+                            "postgres": true,
+                            "redis": true
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "503": {
-            "description": "Degraded",
+            "description": "At least one dependency failed its readiness check.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Health"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Health"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "degraded"
+                        },
+                        "services": {
+                          "required": [
+                            "postgres",
+                            "redis"
+                          ],
+                          "anyOf": [
+                            {
+                              "properties": {
+                                "postgres": {
+                                  "const": false
+                                }
+                              }
+                            },
+                            {
+                              "properties": {
+                                "redis": {
+                                  "const": false
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           }
         },
-        "security": []
+        "security": [],
+        "description": "A client reports ready for HTTP 200 with a matching readiness payload, degraded for HTTP 503 with a matching readiness payload, and offline for timeout, transport failure or an unexpected response such as a proxy-generated 503 without this payload. Offline is a client-side state."
       }
     },
     "/api/v1/workspaces/{workspaceId}/members": {
@@ -5059,61 +5410,112 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Workspace and the current user's role.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Workspace"
+                },
+                "example": {
+                  "id": "w1",
+                  "name": "Bếp Việt",
+                  "role": "OWNER"
                 }
               }
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Session cookie missing, invalid, expired or revoked.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "UNAUTHORIZED"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "No membership for the requested workspace ID, including IDs that do not exist.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "FORBIDDEN"
+                        },
+                        "retryable": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "429": {
-            "description": "Quota exceeded",
+            "description": "Request rate limit exceeded. Wait before retrying.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "RATE_LIMIT"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "INTERNAL"
+                        },
+                        "retryable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -5152,7 +5554,8 @@
           "message",
           "requestId",
           "retryable"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Health": {
         "type": "object",
@@ -5167,13 +5570,16 @@
           },
           "services": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": {
+              "type": "boolean"
+            }
           }
         },
         "required": [
           "status",
           "services"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Session": {
         "type": "object",
@@ -5191,7 +5597,8 @@
         "required": [
           "userId",
           "workspaceIds"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Workspace": {
         "type": "object",
@@ -5218,7 +5625,8 @@
           "id",
           "name",
           "role"
-        ]
+        ],
+        "additionalProperties": false
       },
       "Brand": {
         "type": "object",
@@ -6346,6 +6754,31 @@
             ]
           }
         }
+      },
+      "WorkspacePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
       }
     }
   }

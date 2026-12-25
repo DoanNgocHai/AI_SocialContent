@@ -17,8 +17,8 @@ export const Workspace = z.strictObject({
 	role: z.enum(["OWNER", "ADMIN", "MANAGER", "CREATOR", "REVIEWER", "ANALYST"]),
 });
 export const WorkspacePage = z.strictObject({
-	items: z.array(Workspace),
-	nextCursor: z.string().nullable(),
+	items: z.array(Workspace).max(20),
+	nextCursor: z.string().min(1).max(128).nullable(),
 });
 export const ApiError = z.strictObject({
 	code: z.string(),

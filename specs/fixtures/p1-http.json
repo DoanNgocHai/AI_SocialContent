@@ -1,0 +1,182 @@
+{
+  "login": {
+    "email": "u1@example.test",
+    "password": "fixture-only"
+  },
+  "errors": {
+    "UNAUTHORIZED": {
+      "code": "UNAUTHORIZED",
+      "message": "UNAUTHORIZED",
+      "requestId": "mock-1",
+      "retryable": false
+    },
+    "FORBIDDEN": {
+      "code": "FORBIDDEN",
+      "message": "Không có quyền",
+      "requestId": "mock-1",
+      "retryable": false
+    },
+    "INVALID_INPUT": {
+      "code": "INVALID_INPUT",
+      "message": "INVALID_INPUT",
+      "requestId": "mock-1",
+      "retryable": false
+    },
+    "RATE_LIMIT": {
+      "code": "RATE_LIMIT",
+      "message": "RATE_LIMIT",
+      "requestId": "mock-1",
+      "retryable": true
+    }
+  },
+  "liveness": {
+    "status": "ready",
+    "services": {
+      "api": true
+    }
+  },
+  "degraded": {
+    "status": "degraded",
+    "services": {
+      "postgres": true,
+      "redis": false
+    }
+  },
+  "workspace": {
+    "id": "w1",
+    "name": "Bếp Việt",
+    "role": "OWNER"
+  },
+  "emptyPage": {
+    "items": [],
+    "nextCursor": null
+  },
+  "firstPage": {
+    "items": [
+      {
+        "id": "ws-01",
+        "name": "Workspace 1",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-02",
+        "name": "Workspace 2",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-03",
+        "name": "Workspace 3",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-04",
+        "name": "Workspace 4",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-05",
+        "name": "Workspace 5",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-06",
+        "name": "Workspace 6",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-07",
+        "name": "Workspace 7",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-08",
+        "name": "Workspace 8",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-09",
+        "name": "Workspace 9",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-10",
+        "name": "Workspace 10",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-11",
+        "name": "Workspace 11",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-12",
+        "name": "Workspace 12",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-13",
+        "name": "Workspace 13",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-14",
+        "name": "Workspace 14",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-15",
+        "name": "Workspace 15",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-16",
+        "name": "Workspace 16",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-17",
+        "name": "Workspace 17",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-18",
+        "name": "Workspace 18",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-19",
+        "name": "Workspace 19",
+        "role": "OWNER"
+      },
+      {
+        "id": "ws-20",
+        "name": "Workspace 20",
+        "role": "OWNER"
+      }
+    ],
+    "nextCursor": "ws-20"
+  },
+  "lastPage": {
+    "items": [
+      {
+        "id": "ws-21",
+        "name": "Workspace 21",
+        "role": "OWNER"
+      }
+    ],
+    "nextCursor": null
+  },
+  "readinessTransport": {
+    "timeout": {
+      "expectedState": "offline"
+    },
+    "connectionFailed": {
+      "expectedState": "offline"
+    },
+    "proxyError": {
+      "status": 503,
+      "body": "Service Unavailable",
+      "expectedState": "offline"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 from pathlib import Path
 import json,graphlib,copy
-from jsonschema import Draft202012Validator as V,FormatChecker
+from jsonschema import Draft202012Validator as V,FormatChecker,ValidationError
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
 from openapi_spec_validator import validate
 base=Path(__file__).resolve().parents[1]/'specs'
 def load(f):return json.loads((base/(f+'.json')).read_text(encoding='utf8'))
@@ -45,12 +47,69 @@ for kind in ['duplicate','port','send','missing','cycle']:
  raise RuntimeError('accepted '+kind)
 print('PASS · OpenAPI 3.1, fixtures, graph, 5 invalid graphs rejected')
 
-# Validate the public P1 examples against the actual response definitions.
-from referencing import Registry,Resource
-from referencing.jsonschema import DRAFT202012
-resources=Registry().with_resource('urn:ns:api', Resource.from_contents(a,default_specification=DRAFT202012))
-for name,route in [('Session','session'),('WorkspacePage','workspaces'),('Health','ready'),('ApiError','session')]:
- status='401' if name=='ApiError' else '200'
- ref='urn:ns:api#/paths/~1api~1v1~1'+route+'/get/responses/'+status+'/content/application~1json/schema'
- V({'$ref':ref},registry=resources).validate(load('fixtures/p1')[name])
-print('PASS P1 fixture responses')
+
+# Validate each fixture against the schema for the actual operation and status.
+p1 = load('fixtures/p1')
+http = load('fixtures/p1-http')
+resources = Registry().with_resource(
+    'urn:ns:api', Resource.from_contents(a, default_specification=DRAFT202012)
+)
+
+def response_validator(route, method, status):
+    path = ('/api/v1/' + route).replace('/', '~1')
+    ref = f'urn:ns:api#/paths/{path}/{method}/responses/{status}/content/application~1json/schema'
+    return V({'$ref': ref}, registry=resources, format_checker=FormatChecker())
+
+login_schema = 'urn:ns:api#/paths/~1api~1v1~1session/post/requestBody/content/application~1json/schema'
+login = V({'$ref': login_schema}, registry=resources, format_checker=FormatChecker())
+login.validate(http['login'])
+check(not login.is_valid({**http['login'], 'role': 'OWNER'}), 'P1 login accepts caller role')
+
+cases = [
+    ('health', 'get', 200, http['liveness']),
+    ('ready', 'get', 200, p1['Health']),
+    ('ready', 'get', 503, http['degraded']),
+    ('session', 'get', 200, p1['Session']),
+    ('session', 'post', 200, p1['Session']),
+    ('workspaces', 'get', 200, p1['WorkspacePage']),
+    ('workspaces', 'get', 200, http['emptyPage']),
+    ('workspaces', 'get', 200, http['firstPage']),
+    ('workspaces', 'get', 200, http['lastPage']),
+    ('workspaces/{workspaceId}', 'get', 200, http['workspace']),
+]
+operations = [
+    ('session', 'get', {401: 'UNAUTHORIZED', 429: 'RATE_LIMIT'}),
+    ('session', 'post', {401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 422: 'INVALID_INPUT', 429: 'RATE_LIMIT'}),
+    ('session', 'delete', {401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 429: 'RATE_LIMIT'}),
+    ('workspaces', 'get', {401: 'UNAUTHORIZED', 422: 'INVALID_INPUT', 429: 'RATE_LIMIT'}),
+    ('workspaces/{workspaceId}', 'get', {401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 429: 'RATE_LIMIT'}),
+]
+for route, method, statuses in operations:
+    for status, code in statuses.items():
+        cases.append((route, method, status, http['errors'][code]))
+for route, method, status, body in cases:
+    response_validator(route, method, status).validate(body)
+
+invalid_responses = [
+    ('session', 'get', 401, p1['ApiError']),
+    ('session', 'post', 429, {**http['errors']['RATE_LIMIT'], 'retryable': False}),
+    ('ready', 'get', 503, {'status': 'degraded', 'services': {'postgres': True, 'redis': 'false'}}),
+    ('ready', 'get', 503, {'status': 'degraded', 'services': {'postgres': True, 'redis': True}}),
+    ('ready', 'get', 503, http['readinessTransport']['proxyError']['body']),
+    ('ready', 'get', 200, {'status': 'offline', 'services': {}}),
+    ('workspaces', 'get', 200, {'items': http['firstPage']['items'] + http['lastPage']['items'], 'nextCursor': None}),
+    ('workspaces', 'get', 200, {'items': [], 'nextCursor': ''}),
+]
+for route, method, status, body in invalid_responses:
+    try:
+        response_validator(route, method, status).validate(body)
+    except ValidationError:
+        continue
+    raise ValueError(f'Accepted invalid P1 response for {method} {route} ({status})')
+
+workspaces = p1['WorkspacePage']['items']
+check(p1['Session']['workspaceIds'] == [item['id'] for item in workspaces], 'P1 session / page membership drift')
+check(http['workspace'] == workspaces[0], 'P1 workspace detail / page drift')
+check(http['firstPage']['nextCursor'] == http['firstPage']['items'][-1]['id'], 'P1 first page cursor drift')
+check(http['lastPage']['items'][0]['id'] > http['firstPage']['nextCursor'], 'P1 pagination ordering drift')
+print(f'PASS P1 responses: {len(cases)} valid, {len(invalid_responses)} invalid rejected')
