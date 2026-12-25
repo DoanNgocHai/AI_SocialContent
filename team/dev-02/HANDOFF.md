@@ -11,3 +11,6 @@
 - Hoàn nguyên PR P1-C bằng revert thay đổi hợp đồng sau khi kiểm tra consumer. Migration thuộc PR P1-03-BE.
 - Sau khi người duyệt merge P1-C, ghi commit merge và kết quả kiểm thử qua PR trạng thái riêng của Dev 2 rồi kiểm registry. Tách toolchain và lockfile `f602414` khỏi baseline `896e3a3`, đồng bộ manifest `@ns/contracts` theo phiên bản OpenAPI đã duyệt khi manifest vào nhánh. Xác minh baseline từ checkout sạch bằng install frozen, build API và health 200. Bàn giao commit đã merge cho Dev 1.
 - Sau baseline, lấy mã ứng viên theo thứ tự `ace70f9` cho Compose/worker, `7ac0549` cho migration và quyền workspace, `a03aae7` cho CI. Chạy kiểm tra riêng từng PR và ghi CI remote khi có runner. Kết quả trên ứng viên tích hợp là bằng chứng bổ trợ. T02 cấp channel thuộc P2.
+## Điểm tiếp tục sau kiểm chứng
+
+Dùng commit gốc `dacb676` khi mở PR P1-C. Nhánh `chore/lead/P1-integration-candidate` tại `aaf4c63` dùng để tham chiếu kết quả tích hợp với baseline, do chứa sẵn thay đổi của nhiều ticket. Sau khi có bằng chứng merge P1-C, chuẩn bị P1-01-BE từ develop, đối chiếu version manifest với OpenAPI 0.3.1-p1.1 và chạy frozen install, build API, health 200.

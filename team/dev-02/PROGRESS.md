@@ -21,3 +21,6 @@ Windows, Python 3.12, Node 24.24.0, pnpm 10.34.10, Docker Engine 29.1.3, Compose
 | Bản sao của `node scripts/check-restart.mjs` trong checkout kiểm chứng | PASS. Bản sao chỉ đổi tên project được phép. Dừng riêng Redis và PostgreSQL trả 503, liveness giữ 200. Dừng API làm web offline. Dữ liệu còn sau restart. |
 | Probe Node với API và web cục bộ | PASS. JSON hỏng trả 400/BAD_REQUEST. Khi giới hạn login, API trả 429/RATE_LIMIT và retryable. Dashboard hiện degraded với 503 hợp lệ, offline với proxy 503 dạng text hoặc timeout. Quét log API/worker/web theo giá trị cấu hình thử và dấu hiệu cookie/mật khẩu, không phát hiện khớp. |
 | GitHub Actions | Chưa chạy. Repo nguồn chưa có remote. |
+## 25/12/2026 · Kiểm chứng ứng viên tích hợp
+
+`dacb676` được đưa vào ứng viên `aaf4c63` sau khi áp dụng ghi chú review `ac6b64d`, trên baseline `f91ba34`. `python scripts/check_pack.py`, `python scripts/check_contracts.py`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (7/7) và `pnpm build` đều đạt. Compose project `ns-p1-takeover` dựng từ ứng viên có 5/5 dịch vụ healthy. `node --env-file=.local/p1-takeover/.env --test tests/integration/foundation.test.mjs tests/backend/p1-session-runtime.mjs --test-concurrency=1` đạt 4/4. P1-C vẫn IN_PROGRESS, chờ review độc lập và merge. GitHub Actions chưa chạy.

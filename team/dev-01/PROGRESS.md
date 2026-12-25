@@ -13,3 +13,6 @@
 4. **Nên bổ sung trước UI workspace.** `specs/openapi.json:246` chưa mô tả cursor không rỗng, tối đa 128 ký tự và từng trang tối đa 20 mục như handler tại `apps/api/src/index.ts:159`. Fixture hiện chỉ có trang cuối. Thêm trang có `nextCursor`, danh sách rỗng và ví dụ detail 200 tại `specs/openapi.json:5047`. Giữ ID và role nhất quán giữa danh sách và chi tiết, đồng thời kiểm tra detail 403 chỉ trả Error.
 
 Đã đối chiếu tĩnh nhánh ứng viên, chạy bộ kiểm tra contract và fixture. Chưa chạy lại Compose/E2E hay kiểm thử UI.
+## 25/12/2026 · Tiếp quản và đối chiếu P1-C
+
+Bản sửa Dev 2 `dacb676` đã có trên nhánh kiểm chứng `chore/lead/P1-integration-candidate` tại `aaf4c63`. Đối chiếu bốn nhận xét trong review `ac6b64d`. OpenAPI đã mô tả status/code, cookie và readiness theo từng kết quả. Fixture có dữ liệu phân trang và workspace. Kiểm tra hợp đồng đạt 25 phản hồi hợp lệ và từ chối 8 phản hồi sai. Ca phiên hết hạn đạt trên HTTP local. P1-01-FE tiếp tục WAITING_DEPENDENCY.
