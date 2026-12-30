@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tép · Đối chiếu khẩu hình</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6ef;color:#12334a;font:16px/1.48 system-ui}
+main{max-width:1100px;margin:auto;padding:28px;display:grid;grid-template-columns:minmax(240px,36%) 1fr;gap:32px}
+aside{position:sticky;top:22px;align-self:start}
+video{display:block;background:#10334c;border-radius:18px;width:100%;max-height:74vh}
+header{font-size:.78rem;font-weight:800;letter-spacing:.15em;color:#087267}
+h1{font-size:clamp(24px,3vw,38px);margin:.2em 0}
+p{margin:10px 0}
+div{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;cursor:pointer;border:1px solid #b4c8c5;border-radius:10px;padding:7px 11px;color:inherit;background:white}
+button:hover{border-color:#087267}
+button[aria-pressed=true]{background:#10334c;color:white}
+button.warn{border-color:#de8743;background:#fff0d8;color:#89370d}
+button[aria-current=true]{background:#a2e9d6;color:#10334c;outline:2px solid #087267}
+small{display:block;font-size:.77rem;font-variant-numeric:tabular-nums}
+h2{margin:20px 0 0;font-size:1rem}
+output{display:block;margin-top:14px;font-weight:600}
+@media(max-width:700px){main{display:block;padding:14px}aside{top:0;background:#f5f6ef;padding:8px 0}video{max-height:35vh}output{font-size:.84rem}}
+</style>
+<main><aside><video controls playsinline preload="metadata" src="tep-karaoke.mp4"></video>
+<div><button id="slow" aria-pressed="true">Tốc độ 0,5×</button><button id="full">Phát cả tập</button></div>
+<output aria-live="polite">Chọn một từ để nghe lại đoạn có từ đó.</output></aside>
+<section><header>TÉP KHÁM PHÁ · CỐC NƯỚC ĐÁ</header>
+<h1>Đối chiếu khẩu hình</h1>
+<p id="summary"></p><p id="face"></p>
+<p>Số dương nghĩa là Studio xếp tiếng sau mốc sáng của Whisper. Số âm nghĩa là sớm hơn. Cả hai mốc đều là ước lượng.</p>
+<div><button id="visible" aria-pressed="false">Chỉ cảnh có Tép</button><button id="filter" aria-pressed="true">Chỉ hiện lệch trên 100 ms</button></div>
+<article></article>
+</section></main>
+<script>
+const {stats,rows}=/*TIMING*/;
+const get=s=>document.querySelector(s),video=get("video"),statusLine=get("output"),filterButton=get("#filter");
+get("#summary").textContent=stats.count+" tiếng · Trung vị "+stats.medianMs+" ms · Lớn nhất "+stats.maxMs+" ms · "+stats.over100+" tiếng lệch trên 100 ms";
+const visibleButton=get("#visible");
+get("#face").textContent="Có Tép trong hình · "+stats.onCamera.count+" tiếng · "+stats.onCamera.over100+" mốc lệch trên 100 ms. Cảnh 7 và 8 chỉ có sơ đồ và lời dẫn.";
+visibleButton.onclick=function(){this.ariaPressed=String(this.ariaPressed!=="true");show()};
+let stopAt=Infinity;
+function rate(){video.playbackRate=get("#slow").ariaPressed==="true"?0.5:1}
+function play(){rate();video.play().catch(()=>statusLine.textContent="Hãy mở trang bằng Chrome và giữ MP4 cùng thư mục.")}
+get("#slow").onclick=function(){this.ariaPressed=String(this.ariaPressed!=="true");rate()};
+get("#full").onclick=()=>{stopAt=Infinity;video.currentTime=0;statusLine.textContent="Phát cả tập";get("[aria-current]")?.removeAttribute("aria-current");play()};
+video.ontimeupdate=()=>{if(video.currentTime>=stopAt){stopAt=Infinity;video.pause()}};
+function show(){
+const list=get("article");list.replaceChildren();
+let scene=0,group;
+for(const r of rows){
+if(visibleButton.ariaPressed==="true"&&!r.visible)continue;
+const warn=Math.abs(r.delta)>100;
+if(filterButton.ariaPressed==="true"&&!warn)continue;
+if(scene!==r.scene){
+scene=r.scene;
+const title=document.createElement("h2");
+title.textContent="Cảnh "+scene+(r.visible?"":" · Chỉ lời dẫn");
+group=document.createElement("div");
+list.append(title,group);
+}
+const btn=document.createElement("button"),label=document.createElement("small");
+label.textContent=(r.delta>0?"+":"")+r.delta+" ms";
+btn.append(r.word,label);
+if(warn)btn.className="warn";
+btn.onclick=()=>{
+get("[aria-current]")?.removeAttribute("aria-current");
+btn.setAttribute("aria-current","true");
+statusLine.textContent="Cảnh "+r.scene+" · "+r.word+" · Studio "+r.speech+" ms · Whisper "+r.caption+" ms";
+stopAt=Math.max(r.speech,r.caption)/1000+0.7;
+video.currentTime=Math.max(0,Math.min(r.speech,r.caption)/1000-0.45);
+play();
+};
+group.append(btn);
+}
+}
+filterButton.onclick=function(){this.ariaPressed=String(this.ariaPressed!=="true");show()};
+show();
+</script></html>

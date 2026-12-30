@@ -1,8 +1,76 @@
 # NextSocial AI · Bảng công việc chung
 
-## 30/12/2026 · Tép 2D · Việc chờ nhận
+## 31/12/2026 · TEP-14 đến TEP-16 · Cảnh nói 10 giây
 
-[Bảng phân công TEP-01–06](TEP_HANDOFF.md) có phụ thuộc, file phụ trách và nghiệm thu. Ưu tiên TEP-01 tái lập môi trường thử và TEP-02 tách logic gợi ý.
+TEP-14 đã thử khớp nhịp đọc và khoảng nghỉ, chỉnh độ trễ, độ mở rồi duyệt. TEP-15 có sáu lựa chọn giới hạn trong motion, có thể đổi theo khung. Đã kiểm tra bằng dữ liệu mô phỏng, chưa gọi AI thật. TEP-16 đã tải MP4 Mướp có giọng từ web 33006. Chưa ghép nhiều cảnh tùy chỉnh hoặc nghiệm thu cảm quan với chủ dự án.
+
+## 30/12/2026 · TEP-12 và TEP-13 · Thử chuyển động hai chân
+
+TEP-12 có tách lớp và đề xuất khớp theo hình dạng ở ô chính diện, hiệu chỉnh, lưu và xem lại. TEP-13 có chớp mắt, nghiêng đầu, giơ tay, vẫy và chỉ hướng. Đã kiểm chứng Mướp và robot thử. Còn đối chiếu với nhân vật mới có bảng thật, nhất là tay sát thân và phụ kiện.
+
+## 30/12/2026 · TEP-12 · Dùng lại quy tắc tạo nhân vật 2D
+
+Đã tích hợp local hướng dẫn tạo hình, kiểm tra bảng mẫu, chuyển động hai chân và kiểm thử hồi quy vào pnpm test:tep. Phần thử với nhân vật khác mới kiểm tra bộ khớp giả lập. Chưa duyệt chất lượng tạo hình mới hoặc chuyển động của nhân vật thứ hai.
+
+## 30/12/2026 · TEP-12 · Ưu tiên sửa chuyển động Mướp
+
+Giữ phạm vi ở Mướp chính diện đến khi chủ dự án đánh giá lại. Bản 2 vẽ cánh tay bằng nét liền, phối hợp vai và cổ tay, dùng mí mắt che đồng tử, giữ chân tại chỗ và cho tai, đuôi, khăn chuyển động lệch nhịp. Khi vào trình thử, mặc định ẩn điểm khớp. Bản cũ và clip mới nằm trong .local/tep-test/muop-rig. Xem muop-compare.mp4, muop-v2.mp4 hoặc muop-v2.html. Đây là vòng thử im lặng, chưa có khớp lời thoại hoặc góc xoay mới.
+
+## 30/12/2026 · TEP-12 · Bộ khớp thử nghiệm của Mướp
+
+Chủ dự án đã duyệt bảng Mướp gồm góc nghiêng phải. Studio đã lưu và đọc lại trạng thái duyệt. Góc chính diện được vẽ lại thủ công bằng các lớp Canvas, có chín điểm điều khiển và vòng thử 6 giây. Trong Studio 33006, tải lại đúng .local/tep-test/muop-flow.png, chọn mẫu và mở Góc nhìn và biểu cảm. Trình chỉnh khớp chỉ xuất hiện với bảng Mướp đã duyệt. Giữ 10 phiên bản gần nhất trên trình duyệt, theo workspace, ảnh và phiên bản bộ khớp.
+
+TEP-12 mới đạt mẫu chính diện của Mướp. Chưa tự động tách lớp hoặc suy ra khớp từ ảnh tùy ý. Cần kiểm chứng nhân vật thứ hai và các góc khác trước khi coi chuyển động dùng chung đã hoàn thành. Chưa ghép lời và chưa đưa hiệu chỉnh vào luồng dựng tập.
+
+## 30/12/2026 · TEP-11 · Bảng góc nhìn và biểu cảm
+
+Đã tạo đúng một bảng thật cho Mướp với Flow báo 0 credit. Ảnh gốc .local/tep-test/muop-flow.png và kết quả .local/tep-test/muop-sheet.png (1530×2720). Có 3 góc toàn thân, cười, ngạc nhiên và suy nghĩ. Hình nghiêng quay phải dù prompt yêu cầu trái. Bảng đã được duyệt ở bước TEP-12.
+
+## 30/12/2026 · TEP-10 · Dùng lại nhân vật theo kênh
+
+Chọn Hoạt hình 2D · Tự thiết kế nhân vật, chọn kênh và bấm một mẫu trong Nhân vật đã lưu trên kênh. Studio dùng lại toàn bộ hồ sơ series, kể cả bối cảnh và ảnh. Mẫu mới được lưu cùng bản nháp đầu tiên khi tạo phân cảnh. Thư viện dựa trên tối đa 50 hồ sơ series gần nhất của các dự án còn hoạt động trong kênh. Chưa có kho độc lập hay chuyển động tự động cho nhân vật mới.
+
+Bước tiếp theo là TEP-11 chuẩn bị góc nhìn và biểu cảm của Mướp. Xem [lộ trình](ROADMAP.md).
+
+## 30/12/2026 · TEP-09 · Ảnh nhân vật Google Flow
+
+Studio 127.0.0.1:33006 → Hoạt hình 2D · Tự thiết kế nhân vật → đặt tên, mô tả → Tạo 1 mẫu bằng Google Flow · 0 credit. Xem prompt rồi xác nhận. Mỗi lần chỉ tạo một ảnh. Dùng mẫu để gắn vào nháp, tạo phân cảnh để lưu. Chỉ gửi mô tả và chỉ dẫn 2D. Chưa gửi chân dung để chỉnh sửa và chưa dùng Flow cho chuyển động.
+
+## 30/12/2026 · Kết nối CLI trên Studio Tép local
+
+Đã thêm trang tài khoản CLI cho cổng 33006 và script khởi động lại. Từ chủ đề → Viết kịch bản và chia cảnh → xác nhận dùng Codex viết, Antigravity phản biện. Nếu một bên chưa đăng nhập hoặc hết hạn mức, dừng và kiểm tra tài khoản. Không tự chuyển sang API trả phí. Gemini CLI và Claude Code không tham gia tuyến này. Tạo ảnh nhân vật vẫn cần model ảnh riêng.
+
+## 30/12/2026 · TEP-08 · Thiết kế nhân vật 2D
+
+Đã tích hợp chọn và đổi nhân vật 2D. Nhân vật mới dùng làm tham chiếu và định hướng kịch bản. Bộ chuyển động local dựng sẵn vẫn dành riêng cho Tép. Cần kiểm tra chất lượng ảnh với model ảnh được cấu hình và được phép sử dụng. Chưa có bộ chuyển động tự tạo cho nhân vật mới.
+
+## 30/12/2026 · TEP-07 · Chọn phong cách trước chủ đề
+
+Đã hoàn thành bước chọn và lưu phong cách. Web local 33006 đã cập nhật. Khi kiểm tra, API Studio bật nhưng danh sách model cloud trống. Muốn viết tự động cần model văn bản khả dụng trong Cài đặt AI. Có thể dùng lời kể có sẵn. Phần gợi ý chủ đề theo phong cách còn mở.
+
+## 30/12/2026 · Nghiệm thu TEP-01 đến TEP-06
+
+TEP-01 đến TEP-06 đã đạt phạm vi nghiệm thu local. Xem [bàn giao Tép](TEP_HANDOFF.md) để tái lập bằng --clean. Chưa phát hành, chưa chạy CI. Công việc mở rộng biên kịch và đạo diễn tự động nằm ngoài sáu mục gốc.
+
+## 30/12/2026 · Tép · Nhật Phong
+
+Studio local đã lưu 10 bản thu VieNeu V4 theo quyền chủ dự án. Tập Cốc nước đá ở kênh mô phỏng Tép khám phá · Local. Xem .local/tep-test/nhat-phong/tep-nhat-phong.mp4 và timing.html cùng thư mục. Không tạo lại giọng khi chỉnh hình. Đã dựng lại các cảnh 1, 2, 3, 6 và 9 theo khoảng nghỉ sau dấu câu. Ưu tiên nghe lại cảnh 6 ở chữ “mà”. Chưa đăng bài.
+
+## 30/12/2026 · Khoảng lặng đầu cảnh Tép
+
+Đã sửa scripts/word-subtitles.py và xuất lại tep-karaoke.mp4 bằng Piper. Ở cảnh 3, chữ Tép sáng sau 190 ms, chênh với Studio giảm từ 200 xuống 10 ms. 131 mốc còn lại giữ nguyên. Báo cáo timing.html tách cảnh 7 và 8 chỉ có lời dẫn. Còn 17/107 mốc chênh trên 100 ms khi có Tép, 20/132 toàn tập. Rà chữ “thử” cảnh 3 trước khi chỉnh thêm. Chưa sử dụng token VieNeu.
+
+## 30/12/2026 · TEP-06 · Đối chiếu khẩu hình và karaoke
+
+Đối chiếu 132 tiếng của 10 cảnh Piper. Chênh lệch tuyệt đối giữa khung đầu Studio gán cho mỗi tiếng và mốc bắt đầu tô sáng Whisper có trung vị 67 ms, P90 120 ms, 21 mốc trên 100 ms. Lớn nhất 287 ms ở chữ “thử” cảnh 3. Chưa có mốc chuẩn thủ công. Xem .local/tep-test/timing.html cùng thư mục với tep-karaoke.mp4. Ưu tiên rà cảnh 3 và cảnh 8 trước khi điều chỉnh thời gian.
+
+## 30/12/2026 · TEP-06 · Khẩu hình tiếng Việt
+
+TEP-06 đã có ước lượng khẩu hình từ lời kể và bản thu trong Studio. Kiểm tra local đạt với Piper. Chưa dùng giọng VieNeu thật.
+
+## 30/12/2026 · Tép 2D · Đang nghiệm thu local
+
+[Bảng phân công TEP-01–06](TEP_HANDOFF.md) có phụ thuộc, file phụ trách và nghiệm thu. TEP-02–04 đã triển khai, TEP-06 đã tích hợp Studio, xuất được 10 cảnh tiếng Việt với worker local và DB giả lập. Đã kiểm tra thêm toàn tuyến Docker từ Chrome đến MP4 với 10 bản thu Việt. TEP-01 và luồng chính TEP-05 đã chạy trên Compose. Whisper small đã căn lời 10 cảnh trên worker karaoke, kiểm tra đạt trên MP4. Còn đánh giá độ khớp từng từ bằng tai.
 
 ## 30/12/2026 · Tạo ảnh hàng loạt trong Studio
 

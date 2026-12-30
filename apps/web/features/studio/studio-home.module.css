@@ -21,7 +21,7 @@
 	gap: 14px;
 	grid-template-columns: minmax(0, 1fr);
 }
-.intro strong {
+.intro > strong {
 	color: #d3caff;
 	font-size: 11px;
 	letter-spacing: 2px;
@@ -290,4 +290,46 @@
 }
 .removed button {
 	justify-self: start;
+}
+
+.setup {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 12px;
+}
+.setup label,
+.intro legend {
+	font-size: 14px;
+	font-weight: 650;
+	min-width: 0;
+}
+.setup select {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	margin-top: 6px;
+	text-overflow: ellipsis;
+}
+.hint {
+	padding: 10px 12px;
+	background: var(--soft);
+	border-radius: 10px;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+.intro legend {
+	padding: 0;
+	margin-bottom: 8px;
+}
+.intro fieldset fieldset {
+	border-top: 1px solid var(--border);
+	padding-top: 6px;
+}
+.intro fieldset fieldset:disabled {
+	opacity: 0.58;
+}
+@media (max-width: 680px) {
+	.setup {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }

@@ -45,7 +45,7 @@ export function seriesBrief(
 	};
 }
 export const curiousDirection =
-	"Curious Character · hoạt hình 2D. Mở bằng câu hỏi của nhân vật chính. Cho nhân vật thử một dự đoán dí dỏm, thấy điều bất ngờ, hiểu cơ chế rồi quay về tình huống đầu với một hành động giải đáp. Giữ các giới hạn bằng chứng. Không biến trò đùa thành sự thật. Ưu tiên nét vẽ, đạo cụ và trang phục của series. Trong visual ghi nguyên tên từng nhân vật thực sự có mặt, dùng tên trong people nếu schema hỗ trợ. Cận cảnh cơ chế không có nhân vật thì bỏ tên và dùng people rỗng. Motion ghi rõ cử chỉ, ánh mắt, phản ứng.";
+	"Curious Character · hoạt hình 2D. Mở bằng câu hỏi của nhân vật chính. Cho nhân vật thử một dự đoán dí dỏm, thấy điều bất ngờ, hiểu cơ chế rồi quay về tình huống đầu với một hành động giải đáp. Giữ các giới hạn bằng chứng. Không biến trò đùa thành sự thật. Ưu tiên nét vẽ, đạo cụ và trang phục của series. Trong visual ghi nguyên tên từng nhân vật thực sự có mặt, dùng tên trong people nếu schema hỗ trợ. Cận cảnh cơ chế không có nhân vật thì bỏ tên và dùng people rỗng. Khi nhân vật chính xuất hiện, mở đầu motion bằng đúng một câu chọn cử chỉ trong danh sách [Wave., Blink., Tilt., Raise., Point., Rest.] phù hợp với lời kể, sau đó mô tả ánh mắt và phản ứng bằng tiếng Anh. Wave để chào, Blink khi quan sát, Tilt khi thắc mắc, Raise khi giơ tay, Point để chỉ hướng, Rest khi đứng yên. Nếu không có nhân vật chính, không gắn cử chỉ.";
 export const SeriesLibrary = z.array(SeriesProfile).max(50);
 
 const assetId = z.string().regex(/^[a-f0-9]{64}$/);

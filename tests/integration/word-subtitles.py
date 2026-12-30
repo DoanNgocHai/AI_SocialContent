@@ -41,6 +41,16 @@ class Subtitles(unittest.TestCase):
         self.assertIn("}Trời{", rows[1])
         self.assertIn("0:00:01.00",rows[2])
 
+    def test_leading_pause(self):
+        audio = words.np.zeros(16000)
+        audio[3200:] = .4
+        rows = words.highlight(["Tép","có"], [0,34,100], audio, 500,600, ["Tép có"])
+        self.assertIn("0:00:05.00,0:00:05.20", rows[0])
+        self.assertNotIn("43E7FF", rows[0])
+        self.assertIn("0:00:05.20,0:00:05.34", rows[1])
+        self.assertIn("}Tép{", rows[1])
+        self.assertIn("0:00:05.34,0:00:06.00", rows[2])
+
     def test_text_preserved(self):
         text = "Mái hiên đã che khuất Mặt Trời, vậy ánh sáng xanh từ đâu đến mắt ta?"
         groups = list(words.phrases(text.split()))

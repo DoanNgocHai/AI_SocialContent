@@ -29,7 +29,7 @@ function arm(x,y,u,v){
  line(x,y,u,v,ink,20);line(x,y,u,v,mint,14);o(u,v,10,mint,ink,2)
  for(let i=-1;i<=1;i++){let a=Math.atan2(v-y,u-x)+i*.83;line(u+4*cos(a),v+4*sin(a),u+12*cos(a),v+12*sin(a),mint,5)}
 }
-function mascot(t,pose,look,tilt,talk,prop){
+function mascot(t,pose,look,tilt,talk,prop,gesture){
  // Feet anchored while the chest rises. Tail, scarf and head have separate pivots.
  let breath=2*sin(4*t)
  at(-38,52,sin(t*3)*.08,1,()=>{
@@ -46,7 +46,7 @@ function mascot(t,pose,look,tilt,talk,prop){
  at(-28,-23,.1*sin(6*t),1,()=>path('M0 0 Q-25 -23 -67 -11 L-57 0 L-69 11 Q-37 3 -7 16Z',orange,ink,3))
  box(-45,-34,91,25,12,orange,ink,3)
  path('M-11 -19 L22 6 L34 -21',orange,ink,3)
- arm(-36,4,-50+pose*9,34-pose*19)
+ if(gesture?.left) arm(-36,4,...gesture.left); else arm(-36,4,-50+pose*9,34-pose*19)
  at(1,-51,tilt,1,()=>{
  path('M-58 -24 Q-48 -79 4 -73 Q56 -73 65 -24 Q83 23 19 29 Q-68 41 -58 -24Z',mint,ink,3)
  for(let i=0;i<3;i++)o(-50+i*9,-7+(i%2)*7,3.5,shade)
@@ -62,8 +62,10 @@ function mascot(t,pose,look,tilt,talk,prop){
  else path('M5 11 Q17 23 31 9',null,ink,3)
  })
  let x=53+18*pose,y=29-52*pose
+ if(gesture?.right) [x,y]=gesture.right
  if(prop)at(x,y,.27-.13*pose,1,prop)
  arm(34,5,x,y)
+ if(gesture?.point){line(x+6,y,x+23,y-5,ink,9);line(x+5,y,x+23,y-5,mint,5)}
  })
 }
 function net(){

@@ -8,7 +8,7 @@ Chỉ dùng khi nhiệm vụ phù hợp. Không cần cài vào tài khoản cá
 - [nextsocial-database](../.agents/skills/nextsocial-database/SKILL.md) dùng khi cần thay đổi Prisma hoặc migration.
 - [nextsocial-ai-gateway](../.agents/skills/nextsocial-ai-gateway/SKILL.md) dùng khi cần thêm model, hạn mức hoặc định tuyến.
 - [nextsocial-workflow](../.agents/skills/nextsocial-workflow/SKILL.md) dùng khi cần xử lý DAG, Skill hoặc checkpoint.
-- [nextsocial-video-engine](../.agents/skills/nextsocial-video-engine/SKILL.md) dùng khi cần dựng video, storyboard hoặc phụ đề.
+- [nextsocial-video-engine](../.agents/skills/nextsocial-video-engine/SKILL.md) dùng khi cần thiết kế nhân vật 2D, tạo bảng góc nhìn và biểu cảm, kiểm tra rig và chuyển động, dựng video, storyboard hoặc phụ đề.
 - [nextsocial-publishing](../.agents/skills/nextsocial-publishing/SKILL.md) dùng khi cần đồng bộ hoặc đăng đa kênh.
 - [nextsocial-testing](../.agents/skills/nextsocial-testing/SKILL.md) dùng khi cần xây kiểm thử hoặc nghiệm thu giai đoạn.
 - [nextsocial-code-review](../.agents/skills/nextsocial-code-review/SKILL.md) dùng khi cần rà soát thay đổi trước nghiệm thu.

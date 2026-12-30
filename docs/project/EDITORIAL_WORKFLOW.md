@@ -1,5 +1,13 @@
 # Từ ý tưởng đến bản phân cảnh đủ điều kiện xem trước
 
+## 30/12/2026 · Kết nối CLI trên Studio Tép local
+
+Với Docker ns-tep-test đang chạy, dùng PowerShell tại thư mục dự án và chạy `./scripts/start-tep-cli.ps1`. Tệp `.local/tep-test/editorial.workspace` chứa một ID workspace lấy từ URL Studio. Dùng Node 24 trong .local/tep-tools, cấu hình .local/tep-test/.env và Redis ns-tep-test. Cần build contracts và database trước, có Codex trong PATH hoặc VS Code, Antigravity CLI trong PATH hoặc thư mục mặc định trên Windows. Có thể thêm `-AccountsOnly` để chỉ chạy dịch vụ tài khoản. Sau khi khởi động lại máy, chạy lại script.
+
+Mở http://127.0.0.1:33006/workspaces/<workspaceId>/ai?tab=cli bằng tài khoản OWNER và chọn Kiểm tra lại. Dịch vụ trên 127.0.0.1:44412 chỉ nhận Origin của Studio 33006, đúng Host, workspace, phiên và quyền OWNER kiểm tra qua API 44006. Chế độ HTTPS 44409/44411 của stack cũ giữ riêng. Nếu cài thêm CLI sau khi mở dịch vụ, khởi động lại dịch vụ tài khoản để nhận đường dẫn mới.
+
+Từ chủ đề → Viết kịch bản và chia cảnh → xác nhận dùng Codex viết, Antigravity phản biện. Nếu một bên chưa đăng nhập hoặc hết hạn mức, dừng và kiểm tra tài khoản. Không tự chuyển sang API trả phí. Gemini CLI và Claude Code không tham gia tuyến này. Tạo ảnh nhân vật vẫn cần model ảnh riêng.
+
 ## 30/12/2026 · V08 · Duyệt mạch kể từng cảnh
 
 Tuyến Từ chủ đề qua Codex và Antigravity giờ đọc lời liền mạch trước, sau đó xem lại chỉ dẫn hình, chuyển động và điểm cắt. Một cảnh gồm các dòng liền nhau cùng chương và cùng tên cảnh. Khi quay lại bối cảnh cũ sau một cảnh khác, tính thành đoạn mới. Số dòng gốc vẫn dùng để kiểm chứng nguồn.

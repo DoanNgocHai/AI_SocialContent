@@ -11,11 +11,12 @@ import { type ClipMode, estimateOmni } from "./clip-cost";
 import { clipPrompt, runMediaQueue, uploadMovie } from "./image-queue";
 import css from "./sequence.module.css";
 import { assetUrl } from "./sequence-export";
+import { tepClips } from "./tep-catalog";
 import {
+	catalog,
 	placeClips,
 	suggest,
 	type TepJob,
-	titles,
 	usesTep,
 } from "./tep-library";
 
@@ -151,25 +152,54 @@ export function SequenceGallery({
 	const start = Math.floor(index / 8) * 8;
 	const busy = locked || !!progress;
 	const tep = usesTep(plan);
-	const localJobs = tep
-		? shots.flatMap((s, index) => {
-				const asset = suggest(plan, s);
-				return asset === undefined ? [] : [{ index, asset }];
-			})
-		: [];
+	const [source, setSource] = useState("animate");
+	const useFlow = tep && source === "flow";
+	const dynamic = !!tep && source === "animate";
+	const localCount = tep
+		? shots.filter((s) => tepClips.has(s.image?.clipDigest ?? "")).length
+		: 0;
+	const [choices, setChoices] = useState<Record<string, number>>({});
+	const keyFor = (s: SequenceShot) =>
+		JSON.stringify([
+			s.id,
+			s.visual,
+			s.motion,
+			s.narration,
+			s.characters,
+			s.location,
+		]);
+	const localJobs =
+		tep && !useFlow
+			? shots.flatMap((s, index) => {
+					if (s.image || (dynamic && s.durationMs > 10000)) return [];
+					const asset = choices[keyFor(s)] ?? suggest(plan, s);
+					return asset === undefined || asset < 0 ? [] : [{ index, asset }];
+				})
+			: [];
 	const suggested = new Map(
 		localJobs.map(({ index, asset }) => [index, asset]),
 	);
-	const [pick, setPick] = useState<{ shot: string; asset: number }>();
+	const flowJobs = missing.filter((i) => !suggested.has(i));
 	const choice =
-		pick?.shot === shot.id ? pick.asset : (suggest(plan, shot) ?? 10);
+		dynamic && image
+			? (choices[keyFor(shot)] ?? -1)
+			: (suggested.get(index) ?? -1);
 	async function bake(jobs: TepJob[]) {
 		if (active.current || busy || !jobs.length) return;
+		const replace =
+			dynamic && jobs.length === 1 && !!shots[jobs[0].index].image;
 		if (
 			!confirm(
-				"Lưu bản nháp và thêm " +
-					jobs.length +
-					" clip 2D có sẵn vào khung trống? Không gọi Flow. Xem và duyệt từng cảnh trước khi xuất.",
+				dynamic
+					? (replace
+							? "Thay ảnh và clip của khung này, bỏ duyệt để kiểm tra lại? "
+							: "Dựng " +
+								jobs.length +
+								" cảnh Tép trên máy và lưu từng khung trống? ") +
+							"Chuyển động theo thời lượng hiện tại. Không gọi Flow."
+					: "Lưu bản nháp và thêm " +
+							jobs.length +
+							" clip 2D có sẵn vào khung trống? Không gọi Flow. Xem và duyệt từng cảnh trước khi xuất.",
 			)
 		)
 			return;
@@ -179,6 +209,8 @@ export function SequenceGallery({
 		setVideoJob(true);
 		try {
 			await placeClips({
+				dynamic,
+				replace,
 				apiBase,
 				path,
 				plan,
@@ -261,7 +293,10 @@ export function SequenceGallery({
 				return;
 		} else if (
 			!confirm(
-				"Gửi " +
+				(targets.some((i) => shots[i].image?.clipDigest)
+					? "Ảnh mới sẽ thay ảnh hiện tại và gỡ clip của khung này. "
+					: "") +
+					"Gửi " +
 					jobs.length +
 					" mô tả ảnh (gồm thông tin series nếu có) tới Google Flow? Cảnh có nhân vật sẽ gửi kèm ảnh mẫu đã chọn, ảnh đã duyệt hoặc ảnh vừa tạo cùng nhóm nhân vật nếu có. Chỉ tạo khi giá 0 credit. Tự lưu bản nháp và từng ảnh. Giữ tab mở đến khi xong.",
 			)
@@ -316,6 +351,62 @@ export function SequenceGallery({
 	}
 	return (
 		<section className={css.gallery} aria-label="Duyệt ảnh phân cảnh">
+			{tep && (
+				<div className={css.budget}>
+					<label>
+						Nguồn hoạt hình Tép
+						<select
+							disabled={busy}
+							value={source}
+							onChange={(e) => setSource(e.target.value)}
+						>
+							<option value="animate">Dựng 2D theo lời · Trên máy</option>
+							<option value="library">Ưu tiên clip Tép dựng sẵn</option>
+							<option value="flow">Google Flow · Tạo ảnh mới</option>
+						</select>
+					</label>
+					{dynamic ? (
+						<>
+							<small>
+								{localJobs.length} khung sẵn sàng · {flowJobs.length} khung cần
+								chọn động tác hoặc chia ngắn · {shots.length - missing.length}{" "}
+								khung đã có hình
+							</small>
+							<small>
+								Mỗi cảnh tối đa 10 giây. Thêm bản thu trước khi dựng để Tép mở
+								miệng theo giọng. Khi đổi lời hoặc thời lượng, dựng lại riêng
+								khung đó.
+							</small>
+						</>
+					) : (
+						<>
+							<small>
+								{localCount} clip thư viện đã dùng · {localJobs.length} gợi ý
+								dựng sẵn · {flowJobs.length} khung chờ tạo ảnh
+							</small>
+							{!useFlow && localJobs.length > 0 && (
+								<small>
+									Clip thư viện là hoạt hình 2D vẽ sẵn bằng Canvas, không qua
+									Google Flow.
+								</small>
+							)}
+							{useFlow && missing.length > 0 && (
+								<small>
+									Tạo ảnh bằng Flow, duyệt ảnh rồi tạo clip chuyển động bằng
+									Veo. Mỗi lượt gửi cần xác nhận riêng. Khung đã có ảnh hoặc
+									clip được giữ nguyên.
+								</small>
+							)}
+							{localCount > 0 && (
+								<small>
+									Muốn thay một clip thư viện, chọn khung đó rồi tạo lại ảnh
+									bằng Flow trước khi tạo chuyển động.
+								</small>
+							)}
+						</>
+					)}
+				</div>
+			)}
 			{!progress && localJobs.length > 0 && (
 				<div className={css.row}>
 					<button
@@ -323,15 +414,18 @@ export function SequenceGallery({
 						disabled={busy}
 						onClick={() => run(() => bake(localJobs))}
 					>
-						Dùng {localJobs.length} clip 2D · 0 credit
+						{dynamic
+							? "Dựng " + localJobs.length + " cảnh Tép trên máy"
+							: "Dùng " + localJobs.length + " clip 2D · 0 credit"}
 					</button>
 					<small>
-						Chỉ thêm vào khung trống.{" "}
-						{missing.length - localJobs.length > 0
-							? "Còn " +
-								(missing.length - localJobs.length) +
-								" khung để bạn chọn mẫu hoặc tạo bằng Flow."
-							: "Đã có mẫu cho mọi khung trống."}
+						{dynamic
+							? "Không dùng credit. Giữ nguyên các cảnh đã có hình."
+							: missing.length - localJobs.length > 0
+								? "Còn " +
+									(missing.length - localJobs.length) +
+									" khung để bạn chọn mẫu hoặc tạo bằng Flow."
+								: "Đã có mẫu cho mọi khung trống."}
 					</small>
 				</div>
 			)}
@@ -368,21 +462,22 @@ export function SequenceGallery({
 						</button>
 					</>
 				) : (
-					missing.length > 0 && (
+					!dynamic &&
+					flowJobs.length > 0 && (
 						<button
 							type="button"
 							disabled={busy}
 							className={localJobs.length ? "secondary" : ""}
-							onClick={() => run(() => queue(missing))}
+							onClick={() => run(() => queue(flowJobs))}
 						>
 							{tep
-								? "Tạo bằng Flow · " + missing.length + " ảnh còn thiếu"
+								? "Tạo bằng Flow · " + flowJobs.length + " ảnh còn thiếu"
 								: "Tạo " + missing.length + " ảnh còn thiếu · 0 credit"}
 						</button>
 					)
 				)}
 			</div>
-			{!progress && clips.length > 0 && (
+			{!dynamic && !progress && clips.length > 0 && (
 				<div className={css.budget}>
 					<div className={css.row}>
 						<label>
@@ -473,6 +568,9 @@ export function SequenceGallery({
 						</span>
 						<span className={css.info}>
 							<strong>{s.scene}</strong>
+							{tep && tepClips.has(s.image?.clipDigest ?? "") && (
+								<small>Clip thư viện Tép</small>
+							)}
 							<span>{s.narration}</span>
 							<small>
 								{s.image?.approved
@@ -543,19 +641,32 @@ export function SequenceGallery({
 						giây
 					</small>
 					<p className={css.line}>{shot.narration}</p>
-					{tep && !image && (
+					{dynamic && shot.durationMs > 10000 && (
+						<small>
+							Chia cảnh này thành các khung tối đa 10 giây để dựng trên máy.
+						</small>
+					)}
+					{tep && !useFlow && (dynamic ? shot.durationMs <= 10000 : !image) && (
 						<details key={shot.id} className={css.tepShelf}>
-							<summary>Chọn clip 2D cho khung này</summary>
+							<summary>
+								{dynamic
+									? "Chọn động tác Tép cho khung này"
+									: "Chọn clip 2D cho khung này"}
+							</summary>
 							<div className={css.row}>
 								<select
 									aria-label="Mẫu chuyển động Tép"
 									disabled={busy}
 									value={choice}
 									onChange={(e) =>
-										setPick({ shot: shot.id, asset: Number(e.target.value) })
+										setChoices({
+											...choices,
+											[keyFor(shot)]: Number(e.target.value),
+										})
 									}
 								>
-									{titles.map((title, n) => (
+									<option value={-1}>Để trống · chưa dùng clip</option>
+									{catalog.map(({ id: n, title }) => (
 										<option value={n} key={title}>
 											{title}
 										</option>
@@ -563,27 +674,42 @@ export function SequenceGallery({
 								</select>
 								<button
 									type="button"
-									disabled={busy}
+									disabled={busy || choice < 0}
 									onClick={() => run(() => bake([{ index, asset: choice }]))}
 								>
-									Dùng clip này
+									{dynamic
+										? image
+											? "Dựng lại khung này"
+											: "Dựng khung này"
+										: "Dùng clip này"}
 								</button>
 							</div>
-							<video
-								muted
-								playsInline
-								controls
-								preload="none"
-								aria-label="Xem thử hoạt hình Tép"
-								key={choice}
-								poster={"/studio/tep/" + choice + ".jpg"}
-								src={"/studio/tep/" + choice + ".mp4"}
-							/>
+							{choice >= 0 && dynamic && (
+								<TepPreview asset={choice} duration={shot.durationMs} />
+							)}
+							{choice >= 0 && !dynamic && (
+								<video
+									muted
+									playsInline
+									controls
+									preload="none"
+									aria-label="Xem thử hoạt hình Tép"
+									key={choice}
+									poster={"/studio/tep/" + choice + ".jpg"}
+									src={"/studio/tep/" + choice + ".mp4"}
+								/>
+							)}
 						</details>
 					)}
 					{image && (
 						<div className={css.clip}>
-							{image.approved ? (
+							{dynamic ? (
+								<small>
+									{image.clipDigest
+										? "Xem clip rồi duyệt trước khi xuất."
+										: "Khung này chỉ có ảnh. Chọn động tác để dựng clip."}
+								</small>
+							) : image.approved ? (
 								<>
 									<div className={css.row}>
 										<button
@@ -701,24 +827,34 @@ export function SequenceGallery({
 							onChange={(e) => edit({ visual: e.target.value })}
 						/>
 					</label>
-					<details>
-						<summary>Prompt gửi Flow · {direction(index).length}/1600</summary>
-						<p>{direction(index)}</p>
-					</details>
+					{!dynamic && (
+						<details>
+							<summary>
+								Prompt gửi Flow · {direction(index).length}/1600
+							</summary>
+							<p>{direction(index)}</p>
+						</details>
+					)}
 					<div className={css.row}>
 						{image && (
 							<button type="button" disabled={busy} onClick={accept}>
 								{image.approved ? "Bỏ duyệt" : "Duyệt ảnh"}
 							</button>
 						)}
-						<button
-							type="button"
-							className={image ? "secondary" : ""}
-							disabled={busy}
-							onClick={() => run(() => queue([index]))}
-						>
-							{image ? "Tạo lại ảnh" : "Tạo ảnh này"}
-						</button>
+						{!dynamic && (
+							<button
+								type="button"
+								className={image ? "secondary" : ""}
+								disabled={busy}
+								onClick={() => run(() => queue([index]))}
+							>
+								{tep && image && tepClips.has(image.clipDigest ?? "")
+									? "Tạo lại ảnh bằng Flow"
+									: image
+										? "Tạo lại ảnh"
+										: "Tạo ảnh này"}
+							</button>
+						)}
 						{image?.prior && (
 							<button
 								type="button"
@@ -746,5 +882,53 @@ export function SequenceGallery({
 				</div>
 			</div>
 		</section>
+	);
+}
+
+function TepPreview({ asset, duration }: { asset: number; duration: number }) {
+	const ref = useRef<HTMLCanvasElement>(null);
+	const [playing, play] = useState(false);
+	useEffect(() => {
+		let disposed = false,
+			frame = 0;
+		const ctx = ref.current?.getContext("2d");
+		if (!ctx) return;
+		void import("./tep-art").then(({ createArtist }) => {
+			if (disposed) return;
+			const draw = createArtist(ctx);
+			if (!playing) {
+				draw(asset, 0.64, duration * 0.00064, 0);
+				return;
+			}
+			const start = performance.now();
+			function tick(now: number) {
+				const u = Math.min(1, Math.max(0, (now - start) / duration));
+				draw(asset, u, (u * duration) / 1000, 0);
+				if (u < 1) frame = requestAnimationFrame(tick);
+				else play(false);
+			}
+			frame = requestAnimationFrame(tick);
+		});
+		return () => {
+			disposed = true;
+			cancelAnimationFrame(frame);
+		};
+	}, [asset, duration, playing]);
+	return (
+		<div>
+			<canvas
+				ref={ref}
+				width={720}
+				height={1280}
+				aria-label="Xem động tác Tép"
+			/>
+			<button
+				type="button"
+				className="secondary"
+				onClick={() => play(!playing)}
+			>
+				{playing ? "Dừng xem" : "Xem động tác · " + duration / 1000 + "s"}
+			</button>
+		</div>
 	);
 }

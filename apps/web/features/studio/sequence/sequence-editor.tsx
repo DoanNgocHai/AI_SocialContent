@@ -88,7 +88,8 @@ export function SequenceEditor({
 	const canDraft =
 		editorial.online !== undefined && (canWrite || editorial.online);
 	const [fromTopic, chooseTopic] = useState(
-		!board.sequence &&
+		(!board.sequence ||
+			(!board.sequence.source && !board.sequence.shots.length)) &&
 			!board.shots.some((s) => s.narration.trim()) &&
 			sourceText.length <= 500,
 	);
@@ -1142,6 +1143,8 @@ export function SequenceEditor({
 									))}
 									{profile.curious && (
 										<CuriousPanel
+											shots={shots}
+											submit={submit}
 											key={profile.characters?.[0]?.id ?? "empty"}
 											apiBase={apiBase}
 											path={path}

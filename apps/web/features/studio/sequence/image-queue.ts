@@ -9,12 +9,13 @@ import {
 } from "@ns/contracts";
 import { request } from "../../../lib/api";
 import {
+	type ApprovedOmni,
 	closeVideoBatch,
 	flowSession,
 	generateLocal,
 } from "../flow/flow-local";
 import { photo } from "../media/studio-media";
-import type { ApprovedOmni } from "./clip-cost";
+import { dewMovement } from "./tep-catalog";
 
 // A full portrait can overpower the requested action in an insert shot.
 function needsIdentity(shot: SequenceShot) {
@@ -60,6 +61,7 @@ const referenceHint =
 export function clipPrompt(shot: SequenceShot, fallback?: string) {
 	const movement =
 		shot.motion.trim() ||
+		dewMovement(shot) ||
 		fallback?.trim() ||
 		"Keep the camera steady. Animate only subtle natural movement already implied by the first frame.";
 	return (

@@ -28,9 +28,15 @@ Từ thư mục gốc, dùng Node 24 với playwright-core trong NODE_PATH và C
 
 1. Từ dự án mới, chọn Phân cảnh linh hoạt → Hoạt hình 2D · Nhân vật khám phá → Dùng mẫu Tép có sẵn.
 2. Để chạy ví dụ, chọn Thử 10 cảnh 2D · Cốc nước đá. Với chủ đề riêng, viết kịch bản và chia cảnh, rồi mở Ảnh phân cảnh.
-3. Xem hình thu nhỏ có nhãn Gợi ý 2D. Có thể mở Chọn clip 2D cho khung này để xem trước và tự chọn. Dùng clip theo lô chỉ điền khung còn trống có gợi ý, lưu sau từng clip. Chỉ chọn tạo bằng Flow sau bước này nếu cần tạo ảnh cho các khung còn trống. Lượt gửi Flow có xác nhận riêng.
+3. Trong **Nguồn hoạt hình Tép**, chọn cách xử lý trước khi điền khung.
+   - **Dựng 2D theo lời · Trên máy** là mặc định. Gắn bản thu trước khi dựng để miệng theo nhịp tiếng. Chọn động tác, dựng và duyệt từng trang. Xem [hướng dẫn TEP-06](../../docs/project/TEP_HANDOFF.md).
+   - **Ưu tiên clip Tép dựng sẵn** dùng hoạt hình Canvas có sẵn. Mở Chọn clip 2D cho khung này để xem trước và đổi mẫu. Lô chỉ điền khung trống có gợi ý, lưu sau từng clip. Có thể gửi phần thiếu sang Flow riêng.
+   - **Google Flow · Tạo ảnh mới** bỏ qua gợi ý cho tất cả khung trống. Xác nhận tạo ảnh trước, xem và duyệt ảnh từng trang rồi chọn tạo clip với Veo. Mỗi bước cần xác nhận riêng. Nếu cần thay clip thư viện đã lưu, chọn đúng khung và bấm Tạo lại ảnh bằng Flow. Khi lưu ảnh mới, clip cũ của khung đó sẽ bị gỡ.
+   - Studio nhận diện clip thư viện bằng mã SHA-256. MP4 nhập tay và kết quả chưa nhận diện không được gắn nhãn Flow. Chỉ dẫn chuyển động tự nhập theo cảnh được ưu tiên, sau đó là động tác của cảnh mẫu nếu lời và mô tả vẫn trùng, cuối cùng là quy tắc chung.
 4. Xem clip từng khung, duyệt ảnh từng trang và lưu. Chọn tạo giọng nếu muốn có lời, sau đó xuất MP4. Studio căn theo thời lượng từng khung, cắt clip hoặc giữ khung cuối nếu cần. Clip mẫu không mang âm thanh, hiệu ứng hoặc chữ chạy của bản thử gốc.
 
-Thư viện trong apps/web/public/studio/tep có 14 cặp JPEG và H.264. Tạo lại trong thư mục đích mới bằng node reference/curious-character/library.cjs từ gốc dự án với Chrome, playwright-core, FFmpeg. Không ghi đè tệp đã có. Cảnh 0–9 khớp chủ đề cốc đá, 10–13 là hỏi, quan sát, giải thích, vui mừng. Các clip dựng sẵn dùng chung rig tep.js. Không gọi AI trong quá trình tạo thư viện.
+Web thử tại cổng 33006 chỉ dùng cho kiểm thử local. [Kết nối Flow thật](../../docs/VIDEO_ENGINE.md) cần Studio HTTPS ở cổng 44409, dịch vụ ở 44410 và hồ sơ riêng. Nếu giá không rõ hoặc vượt 0 credit, dừng trước khi tạo.
+
+Thư viện trong apps/web/public/studio/tep có 18 cặp JPEG và H.264. Tạo lại trong thư mục đích mới bằng node reference/curious-character/library.cjs từ gốc dự án với Chrome, playwright-core, FFmpeg. Không ghi đè tệp đã có. Cảnh 0–9 khớp chủ đề cốc đá, 10–13 là hỏi, quan sát, giải thích, vui mừng. 14–17 là suy nghĩ, bất ngờ, so sánh và chỉ tay. Dùng tùy chọn --new để chỉ dựng 14–17 khi các tệp này chưa tồn tại. --prototype dựng bản thử chỉ tay 3 và 7 giây vào .local/tep-prototype. Các clip dựng sẵn dùng chung rig tep.js. Không gọi AI trong quá trình tạo thư viện.
 
 Gợi ý dựa vào từng cảnh, không phân tích hình ảnh bằng AI. Chỉ hiện cho mẫu Tép đi kèm khi ảnh tham chiếu trùng SHA-256. Không tự đặt Tép vào cảnh không có nhân vật. Người dựng vẫn có thể chọn mẫu thủ công. Clip đã gắn được lưu cùng dự án, không phụ thuộc phiên bản thư viện khi tải lại.

@@ -23,16 +23,19 @@
     "preview:research": "pnpm --filter @ns/contracts build && pnpm --filter @ns/api build && node tests/integration/research-preview.mjs",
     "preview:mandela": "node tests/integration/mandela-preview.mjs",
     "test:studio": "node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --studio-v3 && node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --skills && node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --skills-knowledge && node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --sequence && node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --flow-cli --gallery --studio-layout && node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --board --example --prompt && node --env-file=.local/video-e2e/.env tests/integration/ai-browser.mjs --flow-cli",
+    "test:tep": "node --test tests/backend/character-skill.test.mjs tests/backend/tep-assets.test.mjs tests/backend/sequence.test.mjs tests/backend/shot-plan.test.mjs && node tests/integration/tep-gallery.mjs && node tests/integration/muop-rig.mjs && node tests/integration/biped.mjs && node tests/integration/scene-performance.mjs",
     "test:e2e": "node --test tests/integration/*.test.mjs"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "turbo": "2.11.17",
-    "@types/node": "24.10.1",
     "@biomejs/biome": "2.6.12",
-    "bullmq": "6.9.1",
     "@ns/contracts": "workspace:*",
     "@ns/database": "workspace:*",
-    "ioredis": "6.2.0"
+    "@types/node": "24.10.1",
+    "bullmq": "6.9.1",
+    "esbuild": "0.28.2",
+    "ioredis": "6.2.0",
+    "playwright-core": "^1.66.1",
+    "turbo": "2.11.17",
+    "typescript": "5.9.3"
   }
 }

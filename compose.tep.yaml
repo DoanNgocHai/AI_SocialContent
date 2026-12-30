@@ -1,0 +1,17 @@
+services:
+  api:
+    image: ns-tep-runtime:test
+    restart: "no"
+    env_file:
+      - path: ./.local/tep-test/vault.env
+        required: false
+  web:
+    image: ns-tep-runtime:test
+    pull_policy: never
+    restart: "no"
+  worker:
+    image: ns-tep-worker:test
+    restart: "no"
+    build:
+      target: runtime
+    volumes: !reset []

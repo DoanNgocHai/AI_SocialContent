@@ -1,5 +1,134 @@
 # Tiến độ NextSocial AI
 
+## 31/12/2026 · TEP-14 đến TEP-16 · Cảnh nói 10 giây
+
+Đã cập nhật [bàn giao Tép](TEP_HANDOFF.md) với mã SHA-256 của MP4 tải từ Studio, các bước mở lại bản thử và phạm vi còn chờ nghiệm thu.
+
+Đã cập nhật web và API Studio local 33006. TEP-14 dùng speechMotion với PCM 16 kHz và lời Việt, xem trước, chỉnh miệng, duyệt lại khi thay đổi. TEP-15 dùng chỉ dẫn trong motion cho series 2D và lựa chọn thủ công theo khung. TEP-16 xuất bằng Canvas và MediaBunny ngay trên trình duyệt. Piper local tạo giọng 9,10 giây. MP4 Mướp 720 × 1280 H.264 30 fps, 300 khung hình, AAC 48 kHz. So biên độ âm thanh gốc với bản xuất độc lập cho độ lệch 0 ms ở bước 10 ms, chưa đo chính xác từng âm vị.
+
+Đạt local với build contracts, typecheck web, Biome mức lỗi, pnpm test:tep (23 ca cùng các kiểm thử trình duyệt), 49 ca hồi quy có giao nhau, scripts/muop-preview.mjs --pair, tests/integration/performance.mjs và Docker styles 33007. Đã xuất lại qua Studio 33006 với Mướp và giọng tải từ máy. Kiểm tra chỉ dẫn AI, lựa chọn theo khung và giọng của khung bằng dữ liệu mô phỏng. Không gửi yêu cầu tới nhà cung cấp, chưa chạy CI hoặc phát hành.
+
+## 30/12/2026 · TEP-12 và TEP-13 · Tách lớp và dùng chung động tác
+
+Đã cập nhật web Studio 33006. Với bảng đã duyệt, Mướp dùng bộ lớp cũ, nhân vật hai chân phù hợp dùng ô đầu chính diện để ước lượng tám điểm khớp và hai tâm mắt. Tám lớp ảnh, bù mép khớp theo màu lân cận và lưu 10 bản chỉnh trên trình duyệt. Cùng thử chớp mắt, nghiêng đầu, giơ tay, vẫy và chỉ hướng. Robot là ảnh do test vẽ, chưa có ảnh Flow thứ hai. Vẫn cần kiểm tra đường cắt, phụ kiện và các vùng chồng lấp. Chưa có chuyển động góc khác hoặc tích hợp dựng tập.
+
+Local đạt typecheck web, Biome mức lỗi, pnpm test:tep, 47 kiểm thử hồi quy, kiểm tra bàn chân ở 181 mốc, so điểm đầu cuối và lưu khớp độc lập. Video shared.mp4 H.264 960 × 560, 180 khung trong 6 giây, không âm thanh. Bản shared.html tương tác đạt ba chiều rộng. Docker styles 33007 đạt. Kiểm tra web 33006 với bảng Mướp đã lưu và phản hồi robot giả lập đạt 390, 820, 1440 px ở hai giao diện. Không dùng credit, chưa chạy CI hoặc phát hành.
+
+## 30/12/2026 · TEP-12 · Dùng lại quy tắc tạo nhân vật 2D
+
+Cập nhật nextsocial-video-engine và mẫu trong character-skill.ts cho ảnh đơn, bốn sắc thái và bảng sáu ô. Bỏ bảng màu Tép mặc định khi tạo nhân vật riêng. Giữ thiết kế lưu sẵn. Tách biped-motion.ts cho tám khớp, đuôi tùy chọn và tỷ lệ dịch chuyển. Trình thử vẫn chỉ mở với bảng Mướp đã duyệt.
+
+Local đạt quick_validate.py, typecheck web, pnpm test:tep (21 ca cùng gallery và Canvas) và bộ hồi quy 47 ca có giao nhau. Kiểm tra 181 mốc cho Mướp và bộ khớp giả lập không đuôi. Clip Mướp v2 xuất lại giữ nguyên SHA-256 22DA4BD3E070282112A67EFC6E4E8B64800DADD9038C8D0719E9582FF6A1EE21. Studio thử 33007 đạt styles. Web 33006 đã cập nhật, kiểm tra xem rồi hủy prompt và mở lại bộ khớp Mướp. Chưa tạo ảnh thật mới, chạy CI hay phát hành.
+
+## 30/12/2026 · TEP-12 · Ưu tiên sửa chuyển động Mướp
+
+Giữ phạm vi ở Mướp chính diện đến khi chủ dự án đánh giá lại. Bản 2 vẽ cánh tay bằng nét liền, phối hợp vai và cổ tay, dùng mí mắt che đồng tử, giữ chân tại chỗ và cho tai, đuôi, khăn chuyển động lệch nhịp. Khi vào trình thử, mặc định ẩn điểm khớp. Bản cũ và clip mới nằm trong .local/tep-test/muop-rig. Xem muop-compare.mp4, muop-v2.mp4 hoặc muop-v2.html. Đây là vòng thử im lặng, chưa có khớp lời thoại hoặc góc xoay mới.
+
+Đạt local với typecheck web, Biome mức lỗi, 44 bài hồi quy, node tests/integration/muop-rig.mjs --video và node scripts/muop-preview.mjs. Đo biên đế hai chân trong 181 tư thế với ngưỡng một pixel, khung đầu khớp mốc 6 giây và kiểm tra thay đổi góc khớp giữa hai khung liên tiếp. FFprobe báo H.264 720×960, 180 khung, 6 giây. Không gửi Flow, chưa chạy CI hoặc phát hành.
+
+## 30/12/2026 · TEP-12 · Bộ khớp thử nghiệm của Mướp
+
+Chủ dự án đã duyệt bảng Mướp gồm góc nghiêng phải. Studio đã lưu và đọc lại trạng thái duyệt. Góc chính diện được vẽ lại thủ công bằng các lớp Canvas, có chín điểm điều khiển và vòng thử 6 giây. Trong Studio 33006, tải lại đúng .local/tep-test/muop-flow.png, chọn mẫu và mở Góc nhìn và biểu cảm. Trình chỉnh khớp chỉ xuất hiện với bảng Mướp đã duyệt. Giữ 10 phiên bản gần nhất trên trình duyệt, theo workspace, ảnh và phiên bản bộ khớp.
+
+Đạt typecheck web, Docker build, 44 kiểm thử hồi quy, node tests/integration/muop-rig.mjs --video và node scripts/muop-preview.mjs. FFprobe xác nhận H.264 720×960, 180 khung, 6 giây, không âm thanh. Bản xem tại .local/tep-test/muop-rig/muop-rig.mp4 và muop.html. Chrome đã kiểm tra chỉnh, lưu, tải lại trên Studio và HTML, ba độ rộng 390/820/1440, sáng và tối trên Studio. Chưa chạy CI hoặc phát hành.
+
+TEP-12 mới đạt mẫu chính diện của Mướp. Chưa tự động tách lớp hoặc suy ra khớp từ ảnh tùy ý. Cần kiểm chứng nhân vật thứ hai và các góc khác trước khi coi chuyển động dùng chung đã hoàn thành. Chưa ghép lời và chưa đưa hiệu chỉnh vào luồng dựng tập.
+
+## 30/12/2026 · TEP-11 · Bảng góc nhìn và biểu cảm
+
+Đã tạo đúng một bảng thật cho Mướp với Flow báo 0 credit. Ảnh gốc .local/tep-test/muop-flow.png và kết quả .local/tep-test/muop-sheet.png (1530×2720). Có 3 góc toàn thân, cười, ngạc nhiên và suy nghĩ. Hình nghiêng quay phải dù prompt yêu cầu trái. Bảng đã được duyệt ở bước TEP-12.
+
+Đạt local với 20 kiểm thử service và video batch, 44 kiểm thử hồi quy, typecheck web, Docker build. Chrome kiểm tra hủy, duyệt, bỏ và mở lại bằng dữ liệu giả lập trên hai giao diện tại 390/820/1440. Đã mở lại bảng thật ở trạng thái chờ, PNG 4.420.894 byte. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · TEP-10 · Dùng lại nhân vật theo kênh
+
+Chọn Hoạt hình 2D · Tự thiết kế nhân vật, chọn kênh và bấm một mẫu trong Nhân vật đã lưu trên kênh. Studio dùng lại toàn bộ hồ sơ series, kể cả bối cảnh và ảnh. Mẫu mới được lưu cùng bản nháp đầu tiên khi tạo phân cảnh. Thư viện dựa trên tối đa 50 hồ sơ series gần nhất của các dự án còn hoạt động trong kênh. Chưa có kho độc lập hay chuyển động tự động cho nhân vật mới.
+
+Typecheck web, build Docker, 44 kiểm thử hồi quy và node scripts/tep-test.mjs styles --clean đạt local. Chrome thử trên DB riêng, chọn bằng bàn phím, hai giao diện và ba chiều rộng. Tập mới giữ hồ sơ, ID và ảnh, không gửi yêu cầu tạo hoặc tải ảnh lên. Trên 33006 chọn được hồ sơ cũ ở chế độ chỉ đọc. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · TEP-09 · Ảnh nhân vật Google Flow
+
+Studio 127.0.0.1:33006 → Hoạt hình 2D · Tự thiết kế nhân vật → đặt tên, mô tả → Tạo 1 mẫu bằng Google Flow · 0 credit. Xem prompt rồi xác nhận. Mỗi lần chỉ tạo một ảnh. Dùng mẫu để gắn vào nháp, tạo phân cảnh để lưu. Chỉ gửi mô tả và chỉ dẫn 2D. Chưa gửi chân dung để chỉnh sửa và chưa dùng Flow cho chuyển động.
+
+Sau khi khởi động lại máy chạy `./scripts/start-tep-flow.ps1` với gflow-cli 0.124.0 và hồ sơ ns-check trong thư mục riêng. Cần .local/tep-test/editorial.workspace như phần CLI. Bộ kết nối 127.0.0.1:44413 kiểm tra origin, host, workspace và phiên OWNER tại API 44006. Chỉ nhận yêu cầu ảnh đơn, slot 0, limit 0. Kiểm tra giá 0 credit và x1 hai lần trước khi gửi. Khi lỗi, kiểm tra Flow trước khi thử lại.
+
+Đã chạy một lượt thật theo yêu cầu qua Chrome trên Studio local. Ảnh Mướp toàn thân có kính xanh, khăn vàng và túi đeo chéo. PNG 1530×2720 tại .local/tep-test/muop-flow.png. Đã chọn được mẫu, chưa lưu vào dự án. Đạt typecheck web, build Docker và 19 test_service/test_video_batch ngoại tuyến. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · Studio Tép kết nối Codex và Google Antigravity
+
+Studio 33006 đã kết nối Codex qua ChatGPT và Google Antigravity 1.6.6. Sau khi Docker ns-tep-test chạy, dùng `./scripts/start-tep-cli.ps1` để mở lại dịch vụ tài khoản 44412 và tiến trình điều phối. Xem [hướng dẫn CLI](EDITORIAL_WORKFLOW.md). Claude và Gemini CLI chỉ cài riêng, chưa dùng cho tuyến này.
+
+Đạt local với pnpm cli:doctor, 29 test cli-accounts, editorial-pipeline và studio-cli. Chrome nhận hai tài khoản đã đăng nhập, POST có phiên OWNER trả 200, thiếu phiên trả 401, editorial online và quota both đều true. Không gửi prompt thật, chưa kiểm tra chất lượng đầu ra hay chạy CI. Chưa phát hành.
+
+## 30/12/2026 · TEP-08 · Thiết kế nhân vật 2D
+
+Trong Phong cách, chọn “Hoạt hình 2D · Tự thiết kế nhân vật”. Nhập tên và mô tả. Chọn tạo một ảnh bằng AI, tải JPG/PNG/WebP tối đa 8 MB hoặc chỉ dùng mô tả. Chọn mẫu trước khi nhập chủ đề. Bốn bản xem trước gần nhất chỉ ở trong bộ nhớ khi mở trình thiết kế. Bản đã chọn lưu với dự án khi tạo phân cảnh. Trong dự án 2D, mở Hồ sơ series → Đổi nhân vật, xác nhận rồi bấm “Lưu hồ sơ cùng phân cảnh”. Kiểm tra lại lời kể và mô tả cảnh cũ sau khi đổi.
+
+Đạt typecheck web, pnpm test:tep, 44 kiểm thử hồi quy và node scripts/tep-test.mjs styles --clean. Chrome thử 390/820/1440 ở hai giao diện, hủy, hết quota, chọn mẫu, tải ảnh, lưu và mở lại với DB riêng. Ảnh trả về trong kiểm thử là fixture giả lập. Chưa gọi model thật, chạy CI hay phát hành.
+
+## 30/12/2026 · TEP-07 · Chọn phong cách trước chủ đề
+
+Chọn phong cách và kênh, nhập ý tưởng hoặc lời kể, rồi chọn “Tạo phân cảnh →”. Đổi phong cách giữ nguyên nội dung. “Hoạt hình 2D · Tép khám phá” lưu hồ sơ Tép, chân dung và bộ Giải thích hiện tượng (explain@1) vào bản nháp. Khi dùng chủ đề, xem dữ liệu và xác nhận ở bước “Viết kịch bản và chia cảnh”. Chân dung không nằm trong yêu cầu viết kịch bản.
+
+Đạt local với typecheck web, 44 kiểm thử hồi quy, pnpm test:tep và node scripts/tep-test.mjs styles --clean trên 33007 (Chrome sáng/tối, 390/820/1440, lưu và mở lại, model giả lập). Trên 33006 đã kiểm tra chọn phong cách và phát MP4 Cốc nước đá 720×1280, 10 cảnh có giọng. Không gọi provider thật, chưa chạy CI hay phát hành.
+
+## 30/12/2026 · Nghiệm thu TEP-01 đến TEP-06
+
+TEP-01 đạt nghiệm thu local. Bản Git độc lập 3bfd62ba gồm 522 tệp được clone vào thư mục tạm ngoài workspace, không có node_modules, .env hay .local ban đầu. Node 24.24.0, pnpm 10.34.10, Chrome và Docker Desktop. Đã chạy cài đặt theo lockfile, generate, build contracts, database, worker, tạo type Next, typecheck web, pnpm test:tep và 44 bài hồi quy. Compose ns-tep-clean áp dụng 22 migration lên DB mới, 5 dịch vụ healthy, không nạp khóa, simulation và FREE_ONLY. node scripts/tep-test.mjs test --clean đạt cả bốn luồng, gồm --tep và --tep-mixed. Flow giả lập. node scripts/tep-test.mjs dynamic --clean đạt. Cả hai MP4 giải mã được, H.264 720×1280, 956 khung hình, AAC và mov_text. git status sạch sau khi thử. Đã dừng ns-tep-clean, Studio 33006 vẫn healthy. Đã thêm pull_policy never cho web sau cảnh báo tải image trong lượt đầu và kiểm tra bằng docker compose config. Chưa chạy CI hoặc phát hành.
+
+## 30/12/2026 · Tép · Nhật Phong
+
+Studio local đã lưu 10 bản thu VieNeu V4 theo quyền chủ dự án. Tập Cốc nước đá ở kênh mô phỏng Tép khám phá · Local. Xem .local/tep-test/nhat-phong/tep-nhat-phong.mp4 và timing.html cùng thư mục. Không tạo lại giọng khi chỉnh hình. Đã dựng lại các cảnh 1, 2, 3, 6 và 9 theo khoảng nghỉ sau dấu câu. Ưu tiên nghe lại cảnh 6 ở chữ “mà”. Chưa đăng bài. 44 kiểm thử Node, TypeScript web, kiểm tra FFmpeg 1213 khung H.264, AAC, mov_text và Chrome đạt. Bản sửa giữ nguyên tiếng và SRT. Tỷ lệ mốc chênh trên 100 ms còn 27/107 khi có nhân vật. Xem [chi tiết](TEP_HANDOFF.md).
+
+## 30/12/2026 · Khoảng lặng đầu cảnh Tép
+
+Đã sửa scripts/word-subtitles.py và xuất lại tep-karaoke.mp4 bằng Piper. Ở cảnh 3, chữ Tép sáng sau 190 ms, chênh với Studio giảm từ 200 xuống 10 ms. 131 mốc còn lại giữ nguyên. Báo cáo timing.html tách cảnh 7 và 8 chỉ có lời dẫn. Còn 17/107 mốc chênh trên 100 ms khi có Tép, 20/132 toàn tập. Rà chữ “thử” cảnh 3 trước khi chỉnh thêm. Chưa sử dụng token VieNeu. Đạt 4 kiểm thử Python trong worker tắt mạng, 43 bài Node, node scripts/tep-test.mjs karaoke, node tests/integration/tep-timing.mjs và kiểm tra bộ lọc Chrome. Xem .local/tep-test/lead.jpg.
+
+## 30/12/2026 · TEP-06 · Đối chiếu khẩu hình và karaoke
+
+Đối chiếu 132 tiếng của 10 cảnh Piper. Chênh lệch tuyệt đối giữa khung đầu Studio gán cho mỗi tiếng và mốc bắt đầu tô sáng Whisper có trung vị 67 ms, P90 120 ms, 21 mốc trên 100 ms. Lớn nhất 287 ms ở chữ “thử” cảnh 3. Chưa có mốc chuẩn thủ công. Xem .local/tep-test/timing.html cùng thư mục với tep-karaoke.mp4. Đã thử Chrome local, lọc 21/132, tua, nghe chậm, dừng và phát lại. Không sử dụng API bên ngoài.
+
+## 30/12/2026 · TEP-06 · Khẩu hình tiếng Việt
+
+Đã thêm tep-speech.ts, đổi dáng môi theo chữ tiếng Việt và mức tiếng, làm mượt động tác đầu và mày. Bộ nhớ đệm phân biệt lời kể có bản thu. node --test tests/backend/*.test.mjs tests/integration/clip-cost.test.mjs tests/integration/tep-speech.test.mjs đạt 43/43. TypeScript web và Biome đạt. node scripts/tep-test.mjs karaoke qua Docker với WAV Piper đạt 10 cảnh, 903 khung hình. FFmpeg giải mã toàn bộ, SHA-256 âm thanh và SRT trích xuất giống bản trước. Không gọi VieNeu hoặc Flow. Chưa đo độ chính xác âm vị, chưa chạy CI.
+
+## 30/12/2026 · Cấu hình giọng đọc Studio local
+
+Compose Tép cho phép API đọc .local/tep-test/vault.env nếu có. Đã tạo STUDIO_VAULT_KEY riêng, giới hạn quyền tệp, bật STUDIO_API_ENABLED với STUDIO_AI_LIMIT=60 và giữ FREE_ONLY. Giữ tệp này để giải mã cấu hình sau khi khởi động lại. Không đưa vào Git. Kiểm tra qua Owner local cho kết quả vault=true và GET studio-ai/speech trả 200. Chủ dự án tự nhập khóa ở Cài đặt AI → Giọng đọc. Chưa gọi nhà cung cấp hoặc sử dụng hạn mức.
+
+## 30/12/2026 · TEP-05 · Karaoke tiếng Việt
+
+Đã chạy [quy trình karaoke](TEP_HANDOFF.md) bằng node scripts/tep-test.mjs karaoke trên Compose ns-tep-test. Tệp .local/tep-test/tep-karaoke.mp4 có 903 khung H.264 720×1280 ở 30 fps, AAC và mov_text tắt mặc định. 10 cảnh có tiếng, văn bản đúng và chữ vàng đổi vị trí. FFmpeg giải mã toàn tệp. Đã nâng nhãn hai lọ và sơ đồ để tránh vùng chữ, kiểm tra lại ảnh .local/tep-test/kar.jpg. Bộ kiểm tra màu loại nền gỗ vàng cam. Bản cũ chỉ có phụ đề rời bị từ chối đúng.
+
+Trong container tắt mạng, 3 bài word-subtitles.py đạt. tep-alignment.py ghi nhận 132 sự kiện sáng từ trên 30.102 ms âm thanh. Sửa dấu câu cảnh đầu chỉ đổi hash ASS cảnh đó. 40 bài backend và clip-cost, TypeScript web, Biome mức lỗi đạt local. Chưa đo sai lệch từng từ so với mốc do người nghe đánh dấu. Chưa chạy CI hoặc phát hành.
+
+## 30/12/2026 · TEP-06 · Tép 2D theo lời đọc
+
+Đã tích hợp bộ dựng Canvas 2D trong Studio, mã hóa H.264 bằng WebCodecs và mediabunny. [TEP-06](TEP_HANDOFF.md) dùng 18 động tác, miệng theo âm lượng từng khung. Chrome đã thử 3 và 7 giây, dùng lại clip trùng, bỏ qua cảnh 11 giây. Chrome và worker thật với API, DB giả lập xuất 10 cảnh Piper Việt trong .local/tep-test/tep-vi-local.mp4. FFprobe xác nhận 720×1280, 903 khung, 30 fps, 30,10 giây, AAC và mov_text. FFmpeg giải mã được, cả 10 cảnh có tiếng và phụ đề đúng văn bản. Chưa có karaoke. TypeScript web, Biome mức lỗi và 40 bài backend, clip-cost đạt local. Docker bị treo khi thay API. Chủ dự án cho phép khởi động lại. Sau khi docker desktop restart hết thời gian, đã dùng docker desktop stop --force rồi docker desktop start, chạy Compose up --no-build --wait với image vừa dựng. Cả 5 dịch vụ healthy và không còn migration chờ. node scripts/tep-test.mjs vietnamese đạt qua API và worker Docker, xuất .local/tep-test/tep-vi.mp4, 903 khung hình. FFmpeg giải mã toàn bộ thành công. Đã chạy riêng verifyVietnamese trên cả hai tệp, đủ tiếng và phụ đề đúng 10 cảnh. node scripts/tep-test.mjs test đạt 4 luồng hồi quy gồm thư viện, hỗn hợp, Flow giả lập và Curious Character. Không dùng Google thật. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · Tép và Google Flow
+
+TEP-04 bổ sung chọn nguồn cho khung trống, nhận diện 18 clip thư viện theo SHA-256, cảnh báo khi tạo lại ảnh sẽ gỡ clip. Đã sửa ưu tiên chỉ dẫn tự nhập → chuyển động từng cảnh mẫu → chỉ dẫn chung. Docker local đã build lại. node scripts/tep-test.mjs test đạt cả bốn luồng với Flow giả lập. --tep-flow xác minh hủy trước gửi, 10 ảnh gồm hai sơ đồ không kèm nhân vật, chờ duyệt trước clip, dừng khi giá chưa xác nhận. node tests/integration/tep-gallery.mjs đạt khi mở lại. Backend và clip-cost 40/40, test_video_batch 5/5, Biome và check_pack đạt.
+
+Kiểm tra thật riêng bằng gflow-cli 0.124.0 trong venv Windows và hồ sơ ns-check. Người dùng cho phép thử một cảnh nếu giá 0 credit. Xác nhận đăng nhập thành công. Flow báo 10 credit cho Veo Lite x1 nên đã dừng trước khi tạo, không có kết quả video Google để đánh giá chất lượng. Không chạy lại tự động. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · TEP-01 và TEP-05 trên Docker Desktop
+
+Node 24.24.0 chạy node scripts/tep-test.mjs up, test và voice thành công trên workspace local. Build 6/6, Compose ns-tep-test có 5/5 dịch vụ healthy và PostgreSQL ns_video_test có 22 migration hoàn thành. Web thử tại http://127.0.0.1:33006. Đã sửa cách dùng chung phiên Playwright và địa chỉ tab thứ hai. Chrome đạt --tep --studio-layout, --tep-mixed và --curious. Dừng sau một lượt tải, tab cũ bị chặn, tiếp tục đủ 10 clip không gửi lặp, duyệt hai trang, tải lại và xuất. Flow giả lập chỉ nhận một khung thiếu. Không gọi AI thật hoặc đăng bài.
+
+FFmpeg -xerror và ffprobe đạt cho .local/tep-test/docker.mp4 và docker-voice.mp4, H.264 720×1280, 956 khung, AAC và mov_text 31,85 giây. Giọng mẫu tiếng Anh ở khung đầu của bản thứ hai. tests/integration/tep-captions.py --docker đạt với mốc thời gian fixture áp riêng lúc kiểm tra. Chưa nghiệm thu Whisper, CI hoặc production. Hồi quy backend và clip-cost 40/40 đạt. Biome không báo lỗi trong hai script JavaScript đã chỉnh.
+
+## 30/12/2026 · TEP-01–06 · Kết quả local
+
+- TEP-01 tạo và đọc lại .local/tep-test/.env riêng bằng node scripts/tep-test.mjs init. up bị chặn do docker ENOENT, chưa chạy bộ E2E trên Compose. Node 24.24.0, pnpm 10.34.10 trong .local. Đã tạo Prisma client, build contracts, database, worker và web, next typegen và web typecheck đạt.
+- TEP-02–04 tách catalog, lựa chọn, upload. Bổ sung ID 14–17 và phân lô theo nguồn. ffprobe xác nhận 18 MP4 thư viện và 2 bản thử H.264 720×1280 không tiếng. Không thay tệp 0–13. Hồi quy phát hiện flow nhập ngược kiểu ApprovedOmni từ sequence. Chuyển kiểu về flow-local. node --test tests/backend/*.test.mjs tests/integration/clip-cost.test.mjs đạt 40/40.
+- TEP-05 node tests/integration/tep-gallery.mjs --render chạy Chrome với API và DB giả lập, 390/820/1440 px, hai theme, dừng, tiếp tục, tab cũ, duyệt và mở lại. Worker renderBoard xuất .local/tep-test/episode.mp4 956 khung, H.264 720×1280, AAC và mov_text 31,85 giây, chạy lại không xuất trùng. Giọng Windows tiếng Anh chỉ ở khung đầu. tests/integration/tep-captions.py xác nhận màu sáng di chuyển trên frame với mốc giả lập riêng. MP4 giữ phụ đề rời, chưa chạy Whisper thật.
+- TEP-06 hai bản thử 3 và 7 giây, số đo và lệnh trong [bàn giao](TEP_HANDOFF.md). Chưa tích hợp dựng động vào Studio. Không gọi AI thật, không đăng, chưa chạy CI hay phát hành.
+
+## 30/12/2026 · Rà soát bàn giao local tại 6efe501
+
+Git sạch trước rà soát, có 22 tệp migration.sql trong Git. Chưa xác minh trạng thái DB. `node --test tests/backend/tep-assets.test.mjs` đạt 2/2 trên workspace và 2/2 trên clone sạch từ Git local, gồm ảnh nhận dạng và 14 cặp JPG/MP4. Chưa kiểm tra giải mã. `node --test tests/backend/sequence.test.mjs tests/backend/shot-plan.test.mjs` dừng khi import @ns/contracts vì chưa cài dependencies. Phiên này dùng Node 20.12.2, thiếu pnpm, Docker và ffprobe trong PATH, thiếu .local/video-e2e/.env. Chưa chạy E2E, CI hoặc phát hành.
+
 ## 30/12/2026 · Chuẩn bị bàn giao
 
 Đã lập [6 việc Tép](TEP_HANDOFF.md), thêm bài kiểm tra tài nguyên không cần cài dependencies, loại video và timeline nhập riêng khỏi Git mặc định. Hai test tài nguyên đạt trên workspace hiện tại. Chưa thử clone sạch, chưa commit hoặc push.

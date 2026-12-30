@@ -1,5 +1,17 @@
 # Định tuyến và hạn mức
 
+## 30/12/2026 · Kết nối CLI trên Studio Tép local
+
+Với Docker ns-tep-test đang chạy, dùng PowerShell tại thư mục dự án và chạy `./scripts/start-tep-cli.ps1`. Tệp `.local/tep-test/editorial.workspace` chứa một ID workspace lấy từ URL Studio. Dùng Node 24 trong .local/tep-tools, cấu hình .local/tep-test/.env và Redis ns-tep-test. Cần build contracts và database trước, có Codex trong PATH hoặc VS Code, Antigravity CLI trong PATH hoặc thư mục mặc định trên Windows. Có thể thêm `-AccountsOnly` để chỉ chạy dịch vụ tài khoản. Sau khi khởi động lại máy, chạy lại script.
+
+Mở http://127.0.0.1:33006/workspaces/<workspaceId>/ai?tab=cli bằng tài khoản OWNER và chọn Kiểm tra lại. Dịch vụ trên 127.0.0.1:44412 chỉ nhận Origin của Studio 33006, đúng Host, workspace, phiên và quyền OWNER kiểm tra qua API 44006. Chế độ HTTPS 44409/44411 của stack cũ giữ riêng. Nếu cài thêm CLI sau khi mở dịch vụ, khởi động lại dịch vụ tài khoản để nhận đường dẫn mới.
+
+Từ chủ đề → Viết kịch bản và chia cảnh → xác nhận dùng Codex viết, Antigravity phản biện. Nếu một bên chưa đăng nhập hoặc hết hạn mức, dừng và kiểm tra tài khoản. Không tự chuyển sang API trả phí. Gemini CLI và Claude Code không tham gia tuyến này. Tạo ảnh nhân vật vẫn cần model ảnh riêng.
+
+## 30/12/2026 · TEP-08 · Thiết kế nhân vật 2D
+
+Trước khi tạo dự án, Owner/Admin dùng studio-ai/playground. Trong dự án dùng studio-ai theo quyền trên item. Mỗi lần tạo cần xác nhận prompt, chỉ gửi mô tả kèm chỉ dẫn 2D, không gửi chân dung hay chủ đề. Dùng studioModel cho image và FREE_ONLY, không tự thử lại. Khi thiếu model, vẫn dùng được ảnh tải lên hoặc mô tả.
+
 ## 30/12/2026 · Codex Team và tiếp tục kịch bản
 
 Web/API team-af7d1731 và hai tiến trình CLI local đã cập nhật. Team dùng cùng điều kiện với Free/Plus/Pro, hasCredits phải là false và cả hai khung dùng dưới 95%. Antigravity còn ít nhất 10% tuần. EditorialStatus.reason có mã CODEX_* và AGY_* trong OpenAPI, vẫn đọc LIMIT cũ. Dùng Tiếp tục với cùng runId và nội dung đã lưu trong 24 giờ.

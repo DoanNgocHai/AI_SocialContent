@@ -1,5 +1,9 @@
 > Cập nhật P1 ngày 24/12/2026. Xem [runtime đã kiểm tra](../P1_LOCAL.md) và [giới hạn](../../reports/P1.md). Các mô tả chưa có ứng dụng bên dưới thuộc thời điểm phát hành starter v3.
 
+## 31/12/2026 · TEP-14 đến TEP-16 · Cảnh nói 10 giây
+
+Chạy pnpm --filter @ns/contracts build rồi pnpm test:tep. Bài scene-performance.mjs dùng giọng và motion mô phỏng để thử đổi khung, đổi động tác và từ chối giọng sai mã. Để xuất thật, chạy node scripts/muop-preview.mjs --pair sau khi test tạo robot-sheet.png. Dùng Piper tiếng Việt với lời trong tests/integration/performance.mjs để tạo .local/tep-test/muop-rig/voice.wav dài 0,5–10 giây. Chạy node tests/integration/performance.mjs với Chrome, FFmpeg và ffprobe. Kiểm tra duyệt lại sau khi chỉnh, hủy, xuất lại, tải file, 300 khung hình và độ trễ giữa hai đường âm thanh. Kiểm tra bằng mắt riêng vì căn âm thanh không đo độ tự nhiên của môi.
+
 ## 30/12/2026 · V13 kiểm thử xuất phụ đề theo lời đọc
 
 Worker dùng target karaoke và đọc model CTranslate2 của Faster Whisper small qua NS_WHISPER_DIR. Mặc định thư mục .local/models/whisper-small chứa model.bin, config.json, vocabulary.txt và tokenizer.json của Systran/faster-whisper-small, snapshot 536b0662742c02347bc0e980a01041f333bce120. Không gửi tiếng nói ra ngoài. Chỉ mount thư mục mô hình ở chế độ đọc. Không đặt khóa hoặc hồ sơ người dùng vào đây.

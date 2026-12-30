@@ -24,8 +24,9 @@ import styles from "./board.module.css";
 import { suitcase } from "./board-example";
 import { Coverage, coverageRows, points } from "./coverage";
 import { type Brief, Director } from "./director";
+import { empty, initial } from "./initial";
 import { mandelaFor } from "./mandela";
-import { applyPack, defaultSkills, selectedPack } from "./video-skills";
+import { applyPack, selectedPack } from "./video-skills";
 import { VideoSkills } from "./video-skills/editor";
 
 const mandelaPoints = [
@@ -35,23 +36,6 @@ const mandelaPoints = [
 	"Giới hạn của sự đồng thuận",
 	"Cách kiểm tra",
 ];
-function empty(): BoardShot {
-	return {
-		id: crypto.randomUUID(),
-		purpose: "",
-		narration: "",
-		visual: "",
-		motion: "",
-		transition: "",
-		images: [],
-		crop: 50,
-		seconds: 10,
-		verify: false,
-		evidence: "",
-		approved: false,
-		locked: false,
-	};
-}
 function exampleShots(sample?: ReturnType<typeof mandelaFor>) {
 	if (sample) {
 		const rows = sample.shots.map(({ frame, point, ...row }) => ({
@@ -80,18 +64,6 @@ function exampleShots(sample?: ReturnType<typeof mandelaFor>) {
 			id: rows[i + 1].id,
 			quote: rows[i + 1].narration,
 		})),
-	};
-}
-function initial(topic: string, model: string): Storyboard {
-	return {
-		topic,
-		audience: "",
-		goal: "",
-		style: "",
-		choice: "",
-		ideas: [],
-		skills: defaultSkills(model),
-		shots: [empty()],
 	};
 }
 type Props = {
@@ -738,7 +710,24 @@ export function Board({
 					note={note}
 					revision={rev}
 					change={(sequence) => {
-						change({ sequence });
+						const name = sequence.series?.characters?.[0]?.name;
+						const changed =
+							sequence.series?.curious &&
+							name &&
+							name !== b.sequence?.series?.characters?.[0]?.name;
+						change({
+							sequence,
+							...(changed && b.style.startsWith("Hoạt hình 2D · ")
+								? {
+										style: "Hoạt hình 2D · " + sequence.series?.name,
+										...(b.goal.startsWith("Tép quan sát,")
+											? {
+													goal: "Nhân vật chính quan sát, đặt câu hỏi, tự thử rồi giải thích bằng hình ảnh.",
+												}
+											: {}),
+									}
+								: {}),
+						});
 						remember(undefined);
 					}}
 					run={run}

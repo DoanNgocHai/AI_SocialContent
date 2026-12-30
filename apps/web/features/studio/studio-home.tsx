@@ -1,8 +1,21 @@
-import { PlannerCommand, type PlannerView } from "@ns/contracts";
+import {
+	BoardAsset,
+	BoardSave,
+	PlannerCommand,
+	type PlannerView,
+	type SeriesProfile,
+	VideoSkillLibrary,
+} from "@ns/contracts";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { request } from "../../lib/api";
 import { message } from "../catalog/catalog-model";
+import { initial } from "./board/initial";
+import { applyPack, packs } from "./board/video-skills";
+import { CharacterDesigner, type Design } from "./sequence/character-designer";
+import { CharacterLibrary } from "./sequence/character-library";
+import { CharacterSheet } from "./sequence/character-sheet";
+import { characterLook } from "./sequence/character-skill";
 import css from "./studio-home.module.css";
 
 export function StudioHome({
@@ -16,14 +29,52 @@ export function StudioHome({
 	base: string;
 	apiBase: string;
 }) {
+	const [character, pick] = useState<Design & { series?: SeriesProfile }>();
+	const [style, chooseStyle] = useState("");
+	const [library, load] = useState<VideoSkillLibrary | null>();
+	const looks = [
+		"Theo kênh",
+		"Phim đời thường",
+		"Tài liệu cận cảnh",
+		"Hoài niệm Việt Nam",
+	];
+	useEffect(() => {
+		const ctrl = new AbortController();
+		request(apiBase, base + "/studio-ai/video-skills", { signal: ctrl.signal })
+			.then((raw) => VideoSkillLibrary.parse(raw))
+			.then((lib) => {
+				if (!ctrl.signal.aborted) load(lib);
+			})
+			.catch(() => {
+				if (!ctrl.signal.aborted) load(null);
+			});
+		return () => ctrl.abort();
+	}, [apiBase, base]);
+	const selected =
+		library?.skills.find(
+			(v) => style === "skill:" + v.skillId + ":" + v.revision,
+		) ?? packs.find((v) => v.production.packId === style);
 	const [idea, set] = useState("");
 	const [script, mode] = useState(false);
 	const [query, filter] = useState("");
 	const [error, fail] = useState("");
 	const [busy, lock] = useState(false);
 	const picker = useRef<HTMLInputElement>(null);
-	const attempt = useRef<{ signature: string; id: string } | null>(null);
+	const attempt = useRef<{
+		signature: string;
+		id: string;
+		created?: boolean;
+	} | null>(null);
 	const channels = view.channels.filter((c) => c.status === "ACTIVE");
+	const [channel, setChannel] = useState("");
+	const currentChannel =
+		channels.find((c) => c.id === channel)?.id ?? channels[0]?.id;
+	const source = view.items.find(
+		(i) => !i.studioDeletedAt && i.channelId === currentChannel,
+	);
+	const sourcePath = source
+		? base + "/studio-ai/board/" + source.itemId + "/" + source.version
+		: undefined;
 	const channelNames = new Map(view.channels.map((c) => [c.id, c.name]));
 	const [limit, more] = useState(6);
 	const [trash, showTrash] = useState(false);
@@ -100,7 +151,14 @@ export function StudioHome({
 		}
 	}
 	async function create(form: HTMLFormElement) {
-		if (busy || !idea.trim()) return;
+		if ((style === "custom" && !character) || busy || !style || !idea.trim())
+			return;
+		if (!script && (idea.trim().length > 500 || idea.trim().length < 2)) {
+			fail(
+				"Chủ đề cần từ 2 đến 500 ký tự. Với lời kể dài, chọn Lời kể có sẵn.",
+			);
+			return;
+		}
 		lock(true);
 		fail("");
 		try {
@@ -110,7 +168,8 @@ export function StudioHome({
 			const signature = JSON.stringify([text, channelId]);
 			if (attempt.current?.signature !== signature)
 				attempt.current = { signature, id: crypto.randomUUID() };
-			const itemId = attempt.current.id;
+			const current = attempt.current;
+			const itemId = current.id;
 			const title = Array.from(text.split("\n")[0].trim())
 				.slice(0, 80)
 				.join("")
@@ -122,19 +181,78 @@ export function StudioHome({
 				title,
 				text,
 			});
-			await request(apiBase, base + "/planner", {
-				method: "POST",
-				headers: { "Content-Type": "application/json", "X-NextSocial": "1" },
-				body: JSON.stringify(cmd),
-			});
+			const post = (path: string, body: unknown) =>
+				request(apiBase, path, {
+					method: "POST",
+					headers: { "Content-Type": "application/json", "X-NextSocial": "1" },
+					body: JSON.stringify(body),
+				});
+			const custom = style === "custom" ? character : undefined;
+			const tep = style === "tep" || !!custom;
+			const profile = tep ? await import("./sequence/tep-profile") : undefined;
+			const dataJpg = custom ? custom.data : await profile?.portraitData();
+			if (!current.created) {
+				await post(base + "/planner", cmd);
+				current.created = true;
+			}
+			if (style !== "0") {
+				const path = base + "/studio-ai/board/" + itemId + "/1";
+				const draft = initial(script ? title : text, "manual");
+				const pin = library?.channels.find(
+					(c) => c.id === channelId,
+				)?.videoDefault;
+				const channelPack = library?.skills.find(
+					(v) => v.skillId === pin?.skillId && v.revision === pin.revision,
+				);
+				const pack = tep
+					? packs.find((p) => p.production.packId === "explain@1")
+					: (selected ?? channelPack);
+				if (pack) draft.skills = applyPack(pack, draft.skills);
+				draft.sequence = {
+					source: script ? text : "",
+					shots: [],
+					pace: draft.skills.production?.pace ?? 4,
+				};
+				draft.style = looks[Number(style)] ?? "";
+				if (profile) {
+					const digest = dataJpg
+						? BoardAsset.parse(
+								await post(path + "/image", {
+									mime: "image/jpeg",
+									data: dataJpg,
+								}),
+							).digest
+						: undefined;
+					const series = custom?.series ?? profile.curiousProfile();
+					if (!series.characters?.[0]) throw Error();
+					const lead = series.characters[0];
+					if (custom && !custom.series) {
+						series.look = characterLook;
+						lead.name = custom.name;
+						lead.appearance = custom.appearance;
+						lead.wardrobe = "";
+						series.name = lead.name + " khám phá";
+					}
+					if (!custom?.series) lead.portrait = digest;
+					draft.sequence.series = series;
+					draft.style = "Hoạt hình 2D · " + series.name;
+					draft.goal =
+						"Nhân vật chính quan sát, đặt câu hỏi, tự thử rồi giải thích bằng hình ảnh.";
+				}
+				await post(path, BoardSave.parse({ revision: 0, board: draft }));
+			}
 			const params = new URLSearchParams({
 				item: itemId,
 				start: script ? "script" : "idea",
-				look: String(data.get("look")),
+				look: looks[Number(style)] ? style : "0",
 			});
 			window.location.assign("/" + base + "/studio?" + params);
 		} catch (e) {
-			fail(message(e));
+			fail(
+				attempt.current?.created
+					? "Đã tạo dự án nhưng chưa xác nhận lưu phong cách. Giữ nguyên nội dung và thử lại hoặc mở dự án để kiểm tra."
+					: message(e),
+			);
 			lock(false);
 		}
 	}
@@ -148,8 +266,8 @@ export function StudioHome({
 				</div>
 				<div className={css.intro}>
 					<strong>NEXTSOCIAL　 /　 AI STUDIO</strong>
-					<h2>Hôm nay bạn muốn kể gì?</h2>
-					<p>Từ một ý tưởng đến từng khung hình. Bạn quyết định ở mỗi bước.</p>
+					<h2>Bạn muốn kể chuyện theo cách nào?</h2>
+					<p>Chọn phong cách, sau đó nhập chủ đề hoặc dùng lời kể có sẵn.</p>
 					{channels.length ? (
 						<form
 							onSubmit={(e) => {
@@ -158,74 +276,215 @@ export function StudioHome({
 							}}
 						>
 							<fieldset disabled={busy}>
-								<div className={css.actions}>
-									{["Ý tưởng", "Lời kể có sẵn"].map((t, i) => (
+								<div className={css.setup}>
+									<label>
+										1 · Phong cách
+										<select
+											aria-label="Phong cách"
+											name="look"
+											value={style}
+											required
+											onChange={(e) => {
+												chooseStyle(e.target.value);
+												fail("");
+											}}
+										>
+											<option value="" disabled>
+												Chọn phong cách video
+											</option>
+											<option value="tep">Hoạt hình 2D · Tép khám phá</option>
+											<option value="custom">
+												Hoạt hình 2D · Tự thiết kế nhân vật
+											</option>
+											<option value="0">Theo kênh · Mặc định</option>
+											<optgroup label="Video Skills">
+												{packs.map((pack) => (
+													<option
+														key={pack.production.packId}
+														value={pack.production.packId}
+													>
+														{pack.name}
+													</option>
+												))}
+											</optgroup>
+											{library?.skills.length ? (
+												<optgroup label="Mẫu trong workspace">
+													{library.skills.map((skill) => (
+														<option
+															key={skill.skillId}
+															value={
+																"skill:" + skill.skillId + ":" + skill.revision
+															}
+														>
+															{skill.name} · v{skill.revision}
+														</option>
+													))}
+												</optgroup>
+											) : null}
+											<optgroup label="Phong cách hình ảnh">
+												{looks.slice(1).map((x, i) => (
+													<option value={i + 1} key={x}>
+														{x}
+													</option>
+												))}
+											</optgroup>
+										</select>
+									</label>
+									<label>
+										Kênh phụ trách
+										<select
+											name="channel"
+											aria-label="Kênh phụ trách"
+											value={currentChannel}
+											onChange={(e) => {
+												setChannel(e.target.value);
+												pick(undefined);
+											}}
+										>
+											{channels.map((c) => (
+												<option key={c.id} value={c.id}>
+													{c.name}
+												</option>
+											))}
+										</select>
+									</label>
+								</div>
+								{library === null && (
+									<span role="status">
+										Không tải được mẫu workspace. Bạn vẫn có thể chọn mẫu có
+										sẵn.
+									</span>
+								)}
+								{style === "custom" && (
+									<>
+										{" "}
+										<CharacterLibrary
+											key={sourcePath ?? currentChannel}
+											apiBase={apiBase}
+											path={sourcePath}
+											selected={character?.series}
+											choose={(series) => {
+												const lead = series.characters?.[0];
+												if (lead)
+													pick({
+														name: lead.name,
+														appearance: [lead.appearance, lead.wardrobe]
+															.filter(Boolean)
+															.join(" "),
+														series,
+													});
+											}}
+										/>
+										<CharacterDesigner
+											key={currentChannel}
+											apiBase={apiBase}
+											root={base + "/studio-ai"}
+											initial={character?.series ? undefined : character}
+											apply={pick}
+										/>{" "}
+										<div className={css.hint} role="status">
+											{character
+												? "Đã chọn " +
+													character.name +
+													" · " +
+													character.appearance +
+													(character.data ||
+													character.series?.characters?.[0]?.portrait
+														? " · Có ảnh mẫu"
+														: " · Chỉ mô tả")
+												: "Đặt tên, mô tả rồi chọn mẫu để bắt đầu."}
+										</div>
+									</>
+								)}
+								{style === "custom" &&
+									character &&
+									(character.data ||
+										character.series?.characters?.[0]?.portrait) && (
+										<CharacterSheet
+											key={
+												character.series?.characters?.[0]?.portrait ??
+												character.name + character.appearance
+											}
+											apiBase={apiBase}
+											root={base + "/studio-ai"}
+											path={sourcePath}
+											name={character.name}
+											data={character.data}
+											digest={character.series?.characters?.[0]?.portrait}
+										/>
+									)}
+								{style && style !== "custom" && (
+									<div className={css.hint} role="status">
+										{style === "tep"
+											? "Tép đặt câu hỏi, thử nghiệm rồi giải thích. Studio dùng mẫu nhân vật 2D có sẵn và giọng mặc định."
+											: ((selected && "direction" in selected
+													? selected.direction
+													: selected?.story.slice(0, 170)) ??
+												"Dùng chỉ dẫn của kênh hoặc để AI tự chọn khi chưa có mẫu.")}
+									</div>
+								)}
+								<fieldset
+									disabled={!style || (style === "custom" && !character)}
+								>
+									<legend>2 · Nội dung</legend>
+									<div className={css.actions}>
+										{["Ý tưởng", "Lời kể có sẵn"].map((t, i) => (
+											<button
+												type="button"
+												key={t}
+												aria-pressed={script === !!i}
+												onClick={() => mode(!!i)}
+											>
+												{t}
+											</button>
+										))}
 										<button
 											type="button"
-											key={t}
-											aria-pressed={script === !!i}
-											onClick={() => mode(!!i)}
+											onClick={() => picker.current?.click()}
 										>
-											{t}
+											＋ Tệp văn bản
 										</button>
-									))}
-									<button type="button" onClick={() => picker.current?.click()}>
-										＋ Tệp văn bản
-									</button>
-									<input
-										style={{ display: "none" }}
-										type="file"
-										ref={picker}
-										aria-label="Nhập tệp lời kể"
-										accept=".txt,.md"
-										onChange={(e) => {
-											const file = e.currentTarget.files?.[0];
-											e.currentTarget.value = "";
-											if (file) void loadFile(file);
-										}}
+										<input
+											style={{ display: "none" }}
+											type="file"
+											ref={picker}
+											aria-label="Nhập tệp lời kể"
+											accept=".txt,.md"
+											onChange={(e) => {
+												const file = e.currentTarget.files?.[0];
+												e.currentTarget.value = "";
+												if (file) void loadFile(file);
+											}}
+										/>
+									</div>
+									<textarea
+										aria-label="Nội dung video"
+										required
+										maxLength={12000}
+										rows={3}
+										value={idea}
+										onChange={(e) => set(e.target.value)}
+										placeholder={
+											script
+												? "Dán lời kể đầy đủ. Cách dòng giữa các chương."
+												: style === "tep"
+													? "Ví dụ, vì sao nước biển lại mặn?"
+													: "Ví dụ, vì sao nhiều người cùng nhớ sai một sự kiện?"
+										}
 									/>
-								</div>
-								<textarea
-									aria-label="Nội dung video"
-									required
-									maxLength={12000}
-									rows={3}
-									value={idea}
-									onChange={(e) => set(e.target.value)}
-									placeholder={
-										script
-											? "Dán lời kể đầy đủ. Cách dòng giữa các chương."
-											: "Ví dụ, vì sao nhiều người cùng nhớ sai một sự kiện?"
-									}
-								/>
-								<div className={css.actions}>
-									<select name="channel" aria-label="Kênh phụ trách">
-										{channels.map((c) => (
-											<option key={c.id} value={c.id}>
-												{c.name}
-											</option>
-										))}
-									</select>
-									<select aria-label="Phong cách" name="look">
-										{[
-											"AI tự chọn",
-											"Phim đời thường",
-											"Tài liệu cận cảnh",
-											"Hoài niệm Việt Nam",
-										].map((x, i) => (
-											<option value={i} key={x}>
-												{x}
-											</option>
-										))}
-									</select>
-									<button type="submit" disabled={busy || !idea.trim()}>
-										{busy
-											? "Đang lưu…"
-											: script
-												? "Mở phân cảnh →"
-												: "Tạo phân cảnh →"}
-									</button>
-								</div>
+									<div className={css.actions}>
+										<button
+											type="submit"
+											disabled={busy || !style || !idea.trim()}
+										>
+											{busy
+												? "Đang lưu…"
+												: script
+													? "Mở phân cảnh →"
+													: "Tạo phân cảnh →"}
+										</button>
+									</div>
+								</fieldset>
 							</fieldset>
 						</form>
 					) : (

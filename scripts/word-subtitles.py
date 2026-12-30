@@ -42,7 +42,14 @@ def highlight(words, ticks, samples, a, b, groups):
     hold = min(8, (b-a)//len(words))
     if hold < 4:
         raise ValueError("Too many words for this cue")
-    ticks[0] = 0
+    # Hold the first phrase in white during a quiet lead-in. Keep internal
+    # Whisper boundaries relative to the original, untrimmed audio.
+    frames = samples[:len(samples)//160*160].reshape(-1, 160)
+    loud = np.flatnonzero(np.max(np.abs(frames), axis=1) > 0.012)
+    lead = int(loud[0]) if len(loud) and loud[0] >= 8 else 0
+    ticks[0] = min(lead, b-a-len(words)*hold)
+    if ticks[0]:
+        events.append(f"Dialogue: 0,{stamp(a)},{stamp(a+ticks[0])},Text,,0,0,0,,{groups[0]}")
     for i in range(1, len(words)):
         ticks[i] = max(ticks[i-1]+hold, min(ticks[i], b-a-(len(words)-i)*hold))
     ticks[-1] = b-a

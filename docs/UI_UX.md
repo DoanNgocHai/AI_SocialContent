@@ -1,5 +1,17 @@
 # Giao diện
 
+## 30/12/2026 · TEP-10 · Dùng lại nhân vật theo kênh
+
+Chọn Hoạt hình 2D · Tự thiết kế nhân vật, chọn kênh và bấm một mẫu trong Nhân vật đã lưu trên kênh. Studio dùng lại toàn bộ hồ sơ series, kể cả bối cảnh và ảnh. Mẫu mới được lưu cùng bản nháp đầu tiên khi tạo phân cảnh. Thư viện dựa trên tối đa 50 hồ sơ series gần nhất của các dự án còn hoạt động trong kênh. Chưa có kho độc lập hay chuyển động tự động cho nhân vật mới.
+
+## 30/12/2026 · TEP-08 · Thiết kế nhân vật 2D
+
+Trong Phong cách, chọn “Hoạt hình 2D · Tự thiết kế nhân vật”. Nhập tên và mô tả. Chọn tạo một ảnh bằng AI, tải JPG/PNG/WebP tối đa 8 MB hoặc chỉ dùng mô tả. Chọn mẫu trước khi nhập chủ đề. Bốn bản xem trước gần nhất chỉ ở trong bộ nhớ khi mở trình thiết kế. Bản đã chọn lưu với dự án khi tạo phân cảnh. Trong dự án 2D, mở Hồ sơ series → Đổi nhân vật, xác nhận rồi bấm “Lưu hồ sơ cùng phân cảnh”. Kiểm tra lại lời kể và mô tả cảnh cũ sau khi đổi.
+
+## 30/12/2026 · TEP-07 · Chọn phong cách trước chủ đề
+
+Chọn phong cách và kênh, nhập ý tưởng hoặc lời kể, rồi chọn “Tạo phân cảnh →”. Đổi phong cách giữ nguyên nội dung. “Hoạt hình 2D · Tép khám phá” lưu hồ sơ Tép, chân dung và bộ Giải thích hiện tượng (explain@1) vào bản nháp. Khi dùng chủ đề, xem dữ liệu và xác nhận ở bước “Viết kịch bản và chia cảnh”. Chân dung không nằm trong yêu cầu viết kịch bản.
+
 ## 30/12/2026 · Kết nối VieNeu
 
 Cài đặt AI → Giọng đọc → VieNeu → Kết nối API VieNeu. Dán khóa lấy từ [Developer](https://www.vieneu.io/#/developer), nhấn Kết nối VieNeu. Kiểm tra số dư, nghe thử, chọn Lưu giọng đọc để đổi mặc định. Mẫu có giọng riêng vẫn ưu tiên giọng của mẫu. Chỉ xác nhận tạo lời khi đồng ý dùng token cho số khung hiển thị. Gỡ khóa để trở về hạn mức chung.

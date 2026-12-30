@@ -1,5 +1,105 @@
 # Điểm tiếp tục · NextSocial AI
 
+Xem [bàn giao Tép cập nhật ngày 31/12](TEP_HANDOFF.md) để mở lại cảnh Mướp có giọng, phân biệt các bản MP4 và tiếp tục kiểm tra TEP-12 đến TEP-16.
+
+## 31/12/2026 · TEP-14 đến TEP-16 · Cảnh nói 10 giây
+
+Mở .local/tep-test/muop-rig/studio-vi.mp4 hoặc muop-vi.mp4. Để chỉnh, vào Studio 33006, mở Mướp đã duyệt, chọn Góc nhìn và biểu cảm → Khẩu hình và xuất MP4. Có thể dùng voice.wav trong cùng thư mục. Xem [hướng dẫn dựng](../VIDEO_ENGINE.md). Kiểm tra tiếp mức tự nhiên của miệng, ưu tiên nhân vật thứ hai có ảnh thật và cảnh được AI viết. Đây là xuất một cảnh riêng, chưa thay thế quy trình ghép tập. Chỉ động tác đổi bằng tay được nhớ theo khung. Bản thu thử, hiệu chỉnh miệng và việc duyệt nằm trong phiên xem thử.
+
+## 30/12/2026 · TEP-12 và TEP-13 · Thử chuyển động hai chân
+
+Xem .local/tep-test/muop-rig/shared.html và shared.mp4. Tái lập theo [Video Engine](../VIDEO_ENGINE.md). Mướp giữ lớp vẽ riêng. Robot kiểm thử đi qua bộ tách lớp tự động. Với nhân vật mới, duyệt bảng rồi kiểm tra vai, mắt, khuỷu, bàn tay và phụ kiện ở biên độ lớn. Chưa có bảng thật thứ hai. Chưa mở góc nghiêng, khẩu hình hoặc đưa hành động vào tập. Không tự gửi ảnh mới tới Flow.
+
+## 30/12/2026 · TEP-12 · Dùng lại quy tắc tạo nhân vật 2D
+
+Studio 33006 đã dùng quy tắc mới. Khi có yêu cầu nhân vật mới, theo nextsocial-video-engine và character-skill.ts. Kiểm tra ảnh gốc rồi bảng sáu ô với người dùng. Chỉ dùng biped-motion.ts nếu cấu tạo phù hợp, cần lớp vẽ và vị trí khớp riêng trước khi mở thử. Chưa có tự nhận diện khớp. Chờ đánh giá chuyển động Mướp v2 và chất lượng ảnh tiếp theo. Không phát sinh lượt Flow trong lần cập nhật này.
+
+## 30/12/2026 · TEP-12 · Ưu tiên sửa chuyển động Mướp
+
+Giữ phạm vi ở Mướp chính diện đến khi chủ dự án đánh giá lại. Bản 2 vẽ cánh tay bằng nét liền, phối hợp vai và cổ tay, dùng mí mắt che đồng tử, giữ chân tại chỗ và cho tai, đuôi, khăn chuyển động lệch nhịp. Khi vào trình thử, mặc định ẩn điểm khớp. Bản cũ và clip mới nằm trong .local/tep-test/muop-rig. Xem muop-compare.mp4, muop-v2.mp4 hoặc muop-v2.html. Đây là vòng thử im lặng, chưa có khớp lời thoại hoặc góc xoay mới.
+
+## 30/12/2026 · TEP-12 · Bộ khớp thử nghiệm của Mướp
+
+Chủ dự án đã duyệt bảng Mướp gồm góc nghiêng phải. Studio đã lưu và đọc lại trạng thái duyệt. Góc chính diện được vẽ lại thủ công bằng các lớp Canvas, có chín điểm điều khiển và vòng thử 6 giây. Trong Studio 33006, tải lại đúng .local/tep-test/muop-flow.png, chọn mẫu và mở Góc nhìn và biểu cảm. Trình chỉnh khớp chỉ xuất hiện với bảng Mướp đã duyệt. Giữ 10 phiên bản gần nhất trên trình duyệt, theo workspace, ảnh và phiên bản bộ khớp.
+
+TEP-12 mới đạt mẫu chính diện của Mướp. Chưa tự động tách lớp hoặc suy ra khớp từ ảnh tùy ý. Cần kiểm chứng nhân vật thứ hai và các góc khác trước khi coi chuyển động dùng chung đã hoàn thành. Chưa ghép lời và chưa đưa hiệu chỉnh vào luồng dựng tập.
+
+## 30/12/2026 · TEP-11 · Bảng góc nhìn và biểu cảm
+
+Đã tạo đúng một bảng thật cho Mướp với Flow báo 0 credit. Ảnh gốc .local/tep-test/muop-flow.png và kết quả .local/tep-test/muop-sheet.png (1530×2720). Có 3 góc toàn thân, cười, ngạc nhiên và suy nghĩ. Hình nghiêng quay phải dù prompt yêu cầu trái. Bảng đã được duyệt ở bước TEP-12.
+
+## 30/12/2026 · TEP-10 · Dùng lại nhân vật theo kênh
+
+Chọn Hoạt hình 2D · Tự thiết kế nhân vật, chọn kênh và bấm một mẫu trong Nhân vật đã lưu trên kênh. Studio dùng lại toàn bộ hồ sơ series, kể cả bối cảnh và ảnh. Mẫu mới được lưu cùng bản nháp đầu tiên khi tạo phân cảnh. Thư viện dựa trên tối đa 50 hồ sơ series gần nhất của các dự án còn hoạt động trong kênh. Chưa có kho độc lập hay chuyển động tự động cho nhân vật mới.
+
+Bước tiếp theo là TEP-11 chuẩn bị góc nhìn và biểu cảm của Mướp. Xem [lộ trình](ROADMAP.md).
+
+## 30/12/2026 · TEP-09 · Ảnh nhân vật Google Flow
+
+Studio 127.0.0.1:33006 → Hoạt hình 2D · Tự thiết kế nhân vật → đặt tên, mô tả → Tạo 1 mẫu bằng Google Flow · 0 credit. Xem prompt rồi xác nhận. Mỗi lần chỉ tạo một ảnh. Dùng mẫu để gắn vào nháp, tạo phân cảnh để lưu. Chỉ gửi mô tả và chỉ dẫn 2D. Chưa gửi chân dung để chỉnh sửa và chưa dùng Flow cho chuyển động.
+
+Sau khi khởi động lại máy chạy `./scripts/start-tep-flow.ps1` với gflow-cli 0.124.0 và hồ sơ ns-check trong thư mục riêng. Cần .local/tep-test/editorial.workspace như phần CLI. Bộ kết nối 127.0.0.1:44413 kiểm tra origin, host, workspace và phiên OWNER tại API 44006. Chỉ nhận yêu cầu ảnh đơn, slot 0, limit 0. Kiểm tra giá 0 credit và x1 hai lần trước khi gửi. Khi lỗi, kiểm tra Flow trước khi thử lại.
+
+Đã chạy một lượt thật theo yêu cầu qua Chrome trên Studio local. Ảnh Mướp toàn thân có kính xanh, khăn vàng và túi đeo chéo. PNG 1530×2720 tại .local/tep-test/muop-flow.png. Đã chọn được mẫu, chưa lưu vào dự án. Đạt typecheck web, build Docker và 19 test_service/test_video_batch ngoại tuyến. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · Studio Tép kết nối Codex và Google Antigravity
+
+Studio 33006 đã kết nối Codex qua ChatGPT và Google Antigravity 1.6.6. Sau khi Docker ns-tep-test chạy, dùng `./scripts/start-tep-cli.ps1` để mở lại dịch vụ tài khoản 44412 và tiến trình điều phối. Xem [hướng dẫn CLI](EDITORIAL_WORKFLOW.md). Claude và Gemini CLI chỉ cài riêng, chưa dùng cho tuyến này.
+
+Đạt local với pnpm cli:doctor, 29 test cli-accounts, editorial-pipeline và studio-cli. Chrome nhận hai tài khoản đã đăng nhập, POST có phiên OWNER trả 200, thiếu phiên trả 401, editorial online và quota both đều true. Không gửi prompt thật, chưa kiểm tra chất lượng đầu ra hay chạy CI. Chưa phát hành.
+
+## 30/12/2026 · TEP-08 · Thiết kế nhân vật 2D
+
+Nhân vật mới dùng làm tham chiếu và định hướng kịch bản. Bộ chuyển động local dựng sẵn vẫn dành riêng cho Tép. Cần kiểm tra chất lượng ảnh với model ảnh được cấu hình và được phép sử dụng. Chưa có bộ chuyển động tự tạo cho nhân vật mới.
+
+## 30/12/2026 · TEP-07 · Chọn phong cách trước chủ đề
+
+Web local 33006 đã cập nhật. Khi kiểm tra, API Studio bật nhưng danh sách model cloud trống. Muốn viết tự động cần model văn bản khả dụng trong Cài đặt AI. Có thể dùng lời kể có sẵn. Phần gợi ý chủ đề theo phong cách còn mở.
+
+## 30/12/2026 · Nghiệm thu TEP-01 đến TEP-06
+
+TEP-01 đến TEP-06 đã đạt phạm vi nghiệm thu local. Xem [bàn giao Tép](TEP_HANDOFF.md) để tái lập bằng --clean. Chưa phát hành, chưa chạy CI. Công việc mở rộng biên kịch và đạo diễn tự động nằm ngoài sáu mục gốc.
+
+## 30/12/2026 · Tép · Nhật Phong
+
+Studio local đã lưu 10 bản thu VieNeu V4 theo quyền chủ dự án. Tập Cốc nước đá ở kênh mô phỏng Tép khám phá · Local. Xem .local/tep-test/nhat-phong/tep-nhat-phong.mp4 và timing.html cùng thư mục. Không tạo lại giọng khi chỉnh hình. Đã dựng lại các cảnh 1, 2, 3, 6 và 9 theo khoảng nghỉ sau dấu câu. Ưu tiên nghe lại cảnh 6 ở chữ “mà”. Chưa đăng bài.
+
+## 30/12/2026 · Khoảng lặng đầu cảnh Tép
+
+Đã sửa scripts/word-subtitles.py và xuất lại tep-karaoke.mp4 bằng Piper. Ở cảnh 3, chữ Tép sáng sau 190 ms, chênh với Studio giảm từ 200 xuống 10 ms. 131 mốc còn lại giữ nguyên. Báo cáo timing.html tách cảnh 7 và 8 chỉ có lời dẫn. Còn 17/107 mốc chênh trên 100 ms khi có Tép, 20/132 toàn tập. Rà chữ “thử” cảnh 3 trước khi chỉnh thêm. Chưa sử dụng token VieNeu.
+
+## 30/12/2026 · TEP-06 · Đối chiếu khẩu hình và karaoke
+
+Đối chiếu 132 tiếng của 10 cảnh Piper. Chênh lệch tuyệt đối giữa khung đầu Studio gán cho mỗi tiếng và mốc bắt đầu tô sáng Whisper có trung vị 67 ms, P90 120 ms, 21 mốc trên 100 ms. Lớn nhất 287 ms ở chữ “thử” cảnh 3. Chưa có mốc chuẩn thủ công. Xem .local/tep-test/timing.html cùng thư mục với tep-karaoke.mp4. Ưu tiên rà cảnh 3 và cảnh 8 trước khi điều chỉnh thời gian.
+
+## 30/12/2026 · TEP-06 · Khẩu hình tiếng Việt
+
+Đã triển khai khẩu hình theo lời và nhịp nhấn trên web Docker. Xem .local/tep-test/tep-karaoke.mp4 và ảnh cận .local/tep-test/speech.jpg. Dựng lại clip sau khi đổi lời hoặc bản thu. Giữ cấu hình VieNeu của chủ dự án. Không tự dùng token. Còn đánh giá sai lệch thời gian thực tế từng tiếng.
+
+## 30/12/2026 · Cấu hình giọng đọc Studio local
+
+Compose Tép cho phép API đọc .local/tep-test/vault.env nếu có. Đã tạo STUDIO_VAULT_KEY riêng, giới hạn quyền tệp, bật STUDIO_API_ENABLED với STUDIO_AI_LIMIT=60 và giữ FREE_ONLY. Giữ tệp này để giải mã cấu hình sau khi khởi động lại. Không đưa vào Git. Kiểm tra qua Owner local cho kết quả vault=true và GET studio-ai/speech trả 200. Chủ dự án tự nhập khóa ở Cài đặt AI → Giọng đọc. Chưa gọi nhà cung cấp hoặc sử dụng hạn mức.
+
+## 30/12/2026 · TEP-06 · Tép 2D theo lời đọc
+
+[TEP-06](TEP_HANDOFF.md) đã xuất .local/tep-test/tep-vi.mp4 qua Studio, API, PostgreSQL ns_video_test, Redis và worker. Cả 5 dịch vụ healthy sau khi khởi động lại Docker Desktop. Chạy node scripts/tep-test.mjs vietnamese để kiểm tra lại với WAV đã chuẩn bị. Đã nghiệm thu karaoke tiếng Việt bằng Whisper small trên Docker. Worker thử đang dùng image ns-tep-worker:karaoke. Xem .local/tep-test/tep-karaoke.mp4 và chạy node scripts/tep-test.mjs karaoke để lặp lại. Còn đo sai lệch mốc từng từ. Không gửi sang Flow.
+
+## 30/12/2026 · Chọn nguồn Tép
+
+[Hướng dẫn](TEP_HANDOFF.md) phân biệt clip thư viện và ảnh mới do Flow tạo. Docker 33006 là bản thử local. Đã đăng nhập hồ sơ riêng của CLI, chưa nối HTTPS 44409/44410 cho web trên máy này. Lượt kiểm tra thật dừng ở báo giá 10 credit, người dùng chỉ cho phép 0 credit. Không tự gửi lại. Muốn so sánh chất lượng có thể dùng clip Flow gốc do chủ dự án cung cấp. Còn kiểm tra căn lời tiếng Việt và chất lượng sau khi ghép.
+
+## 30/12/2026 · Đã chạy Tép trên Docker
+
+TEP-01 đã chạy trên máy này với Docker Desktop và DB thử riêng. TEP-05 đạt luồng web, hai tab, dừng và tiếp tục, xuất hai MP4 qua worker. Xem [lệnh nghiệm thu](TEP_HANDOFF.md). Điểm tiếp theo là căn lời tiếng Việt bằng Whisper small trong worker karaoke và kiểm tra từ sáng trực tiếp trên MP4. Bản thử hiện tại giữ phụ đề rời. Không cần Flow thật.
+
+## 30/12/2026 · Tép 18 clip
+
+Đã triển khai TEP-02–04 và bản thử TEP-06. TEP-01 và TEP-05 còn nghiệm thu trên stack riêng. Xem [lệnh và giới hạn](TEP_HANDOFF.md). Docker chưa cài. Chạy node scripts/tep-test.mjs up rồi test khi có Docker. Sau đó thử căn lời tiếng Việt với model Whisper small và worker karaoke theo [kiểm thử V13](../engineering/TESTING.md). Không cần tài khoản Flow thật.
+
+## 30/12/2026 · Sau kiểm tra clone sạch 6efe501
+
+Tài nguyên Tép đạt trên clone sạch. [TEP-01](TEP_HANDOFF.md) còn phần tạo môi trường thử riêng với Node 24, pnpm 10.34.10, Compose và ns_video_test, build contracts, chạy lại sequence, shot-plan, --tep và --tep-mixed. Tiếp theo TEP-02 tách logic và thử ba chủ đề. Xem [kết quả rà soát](PROGRESS.md).
+
 ## 30/12/2026 · Bàn giao cho người tiếp nhận
 
 Đọc [TEP-01–06](TEP_HANDOFF.md). Chưa gán cá nhân. Bắt đầu bằng kiểm tra tài nguyên trên clone sạch, sau đó chuẩn hóa môi trường thử.

@@ -13,9 +13,3 @@ export function estimateOmni(durations: number[]) {
 	const total = seconds.reduce((sum, n) => sum + n, 0);
 	return { seconds, total, held };
 }
-export type ApprovedOmni = {
-	id: string;
-	seconds: number[];
-	total: number;
-	confirmed: true;
-};

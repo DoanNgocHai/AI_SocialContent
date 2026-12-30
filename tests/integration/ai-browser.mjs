@@ -37,7 +37,8 @@ try {
 			data: { ...w, name, platform: "youtube", externalId: name },
 		});
 	browser = await chromium.launch({ channel: "chrome", headless: true });
-	const page = await browser.newPage();
+	const context = await browser.newContext();
+	const page = await context.newPage();
 	const errors = [];
 	page.on("pageerror", (e) => errors.push(e.message));
 	await page.goto(`${process.env.APP_BASE_URL}/workspaces`);
@@ -236,7 +237,9 @@ try {
 			const available = await (await page.request.get(models)).json();
 			const model = "gemini:gemini-3.8-flash";
 			await page.route("**/studio-ai/models", (r) =>
-				r.fulfill({ json: { ...available, cloud: [model], quotas: [] } }),
+				r.fulfill({
+					json: { ...available, enabled: true, cloud: [model], quotas: [] },
+				}),
 			);
 			const sky = JSON.parse(
 				await readFile("tests/fixtures/sky-example.json", "utf8"),
@@ -667,6 +670,7 @@ try {
 			"Lịch sử nghề in",
 			"Phân biệt doanh thu và lợi nhuận",
 		]) {
+			await page.getByLabel("Phong cách", { exact: true }).selectOption("0");
 			await page.getByLabel("Nội dung video").fill(name);
 			await click("Tạo phân cảnh →");
 			await page.getByRole("textbox", { name: "Chủ đề video" }).waitFor();
@@ -711,7 +715,250 @@ try {
 			}
 		};
 		await page.getByLabel("Nội dung video").waitFor();
+		assert.ok(await page.getByLabel("Nội dung video").isDisabled());
 		await inspect("home");
+		const style = page.getByLabel("Phong cách", { exact: true });
+		await style.focus();
+		await style.press("ArrowDown");
+		await page.getByLabel("Nội dung video").fill("Vì sao nước biển mặn?");
+		await style.selectOption("mystery@1");
+		assert.equal(
+			await page.getByLabel("Nội dung video").inputValue(),
+			"Vì sao nước biển mặn?",
+		);
+		await style.selectOption("tep");
+		await inspect("tep-style");
+		await button("Tạo phân cảnh →").press("Enter");
+		await page.waitForURL("**/studio?item=*");
+		const tepId = new URL(page.url()).searchParams.get("item");
+		const tepDraft = (
+			await (await page.request.get(root + "/board/" + tepId + "/1")).json()
+		).board;
+		assert.equal(tepDraft.skills.production.packId, "explain@1");
+		assert.equal(tepDraft.sequence.series.characters[0].name, "Tép");
+		assert.ok(tepDraft.sequence.series.characters[0].portrait);
+		const fake = await (await page.request.get(models)).json();
+		await page.route("**/studio-ai/models", (r) =>
+			r.fulfill({
+				json: {
+					...fake,
+					enabled: true,
+					quotas: [],
+					cloud: ["gemini:gemini-3.8-flash"],
+				},
+			}),
+		);
+		let sent;
+		await page.route("**/studio-ai", (r) => {
+			sent = r.request().postDataJSON();
+			return r.fulfill({ json: { task: "error", reason: "WAITING_QUOTA" } });
+		});
+		await page.goto("about:blank");
+		await page.goto(home + "?item=" + tepId);
+		await page.getByRole("textbox", { name: "Chủ đề video" }).waitFor();
+		assert.equal(
+			await page.getByRole("textbox", { name: "Chủ đề video" }).inputValue(),
+			"Vì sao nước biển mặn?",
+		);
+		await page.getByText("Dữ liệu gửi cho AI", { exact: true }).click();
+		const brief = JSON.parse(
+			await page.locator("[data-sequence] pre").last().innerText(),
+		);
+		assert.equal(brief.series.curious, true);
+		assert.ok(
+			!JSON.stringify(brief).includes(
+				tepDraft.sequence.series.characters[0].portrait,
+			),
+		);
+		assert.equal(sent, undefined);
+		page.once("dialog", (d) => d.accept());
+		await click("Viết kịch bản và chia cảnh");
+		await page
+			.getByText(/Đã hết hạn mức AI/)
+			.first()
+			.waitFor();
+		assert.equal(sent.packId, "explain@1");
+		assert.equal(sent.mode, "topic");
+		assert.deepEqual(JSON.parse(sent.text), brief);
+		assert.equal(sent.instruction, tepDraft.skills.story.instruction);
+		await page.unroute("**/studio-ai");
+		await page.unroute("**/studio-ai/models");
+		console.log(
+			"PASS TEP-07 style first, preserved topic, saved Tép character and AI brief",
+		);
+		const imageModel = "gemini:gemini-test-image";
+		const imageData = (
+			await readFile("apps/web/public/studio/tep-portrait.jpg")
+		).toString("base64");
+		const calls = [];
+		await page.route("**/studio-ai/models", (r) =>
+			r.fulfill({
+				json: {
+					...fake,
+					enabled: true,
+					canEdit: true,
+					cloud: [imageModel],
+					quotas: [],
+				},
+			}),
+		);
+		await page.route("**/studio-ai/playground", (r) => {
+			const cmd = r.request().postDataJSON();
+			calls.push(cmd);
+			return r.fulfill({
+				json: {
+					cost: 0,
+					ms: 12,
+					output:
+						calls.length === 2
+							? { task: "error", reason: "WAITING_QUOTA" }
+							: {
+									task: "image",
+									model: imageModel,
+									mime: "image/jpeg",
+									data: imageData,
+								},
+				},
+			});
+		});
+		await page.goto(home);
+		await style.selectOption("custom");
+		assert.ok(await page.getByLabel("Nội dung video").isDisabled());
+		const charName = page.getByLabel("Tên nhân vật mới", { exact: true });
+		const traits = page.getByRole("textbox", {
+			name: /Ngoại hình và trang phục/,
+		});
+		await charName.fill("Bông");
+		await traits.fill("Thỏ trắng tai cụp, áo vàng");
+		const generateImage = "Tạo một mẫu bằng AI";
+		page.once("dialog", (d) => d.dismiss());
+		await click(generateImage);
+		assert.equal(calls.length, 0);
+		page.once("dialog", (d) => d.accept());
+		await click(generateImage);
+		const sample = page.getByRole("button", { name: /Dùng mẫu 1 · Bông/ });
+		await sample.waitFor();
+		assert.equal(calls[0].consent, true);
+		assert.equal(calls[0].model, imageModel);
+		assert.match(calls[0].text, /Thỏ trắng/);
+		page.once("dialog", (d) => d.accept());
+		await click(generateImage);
+		await page.getByText(/Đã hết hạn mức tạo ảnh/).waitFor();
+		await inspect("character");
+		await sample.press("Enter");
+		await page.getByLabel("Nội dung video").fill("Vì sao có cầu vồng?");
+		await click("Tạo phân cảnh →");
+		await page.waitForURL("**/studio?item=*");
+		const customId = new URL(page.url()).searchParams.get("item");
+		const readCharacter = async () =>
+			(
+				await (
+					await page.request.get(root + "/board/" + customId + "/1")
+				).json()
+			).board;
+		const customSeries = (await readCharacter()).sequence.series;
+		assert.doesNotMatch(customSeries.look, /mint|coral/i);
+		const firstCharacter = customSeries.characters[0];
+		assert.equal(firstCharacter.name, "Bông");
+		assert.ok(
+			firstCharacter.portrait &&
+				firstCharacter.portrait !==
+					tepDraft.sequence.series.characters[0].portrait,
+		);
+		await page.goto(home + "?item=" + customId);
+		await page
+			.locator("summary")
+			.filter({ hasText: "Hồ sơ series · Bông" })
+			.click();
+		await page.getByText(/Đổi nhân vật · Thiết kế/).click();
+		assert.equal(await charName.inputValue(), "Bông");
+		let editorRequest;
+		await page.route("**/studio-ai", (r) => {
+			editorRequest = r.request().postDataJSON();
+			return r.fulfill({
+				json: {
+					task: "image",
+					model: imageModel,
+					mime: "image/jpeg",
+					data: imageData,
+				},
+			});
+		});
+		page.once("dialog", (d) => d.accept());
+		await click(generateImage);
+		await sample.waitFor();
+		assert.equal(editorRequest.itemId, customId);
+		assert.equal(editorRequest.task, "image");
+		assert.equal(editorRequest.consent, true);
+		await page.unroute("**/studio-ai");
+		await charName.fill("Mây");
+		await traits.fill("Mèo tím đội mũ xanh");
+		await page
+			.getByLabel(/Tải ảnh nhân vật/)
+			.setInputFiles("apps/web/public/studio/tep-portrait.jpg");
+		const replace = page.getByRole("button", { name: /Dùng mẫu 1 · Mây/ });
+		page.once("dialog", (d) => d.dismiss());
+		await replace.click();
+		assert.equal(
+			(await readCharacter()).sequence.series.characters[0].name,
+			"Bông",
+		);
+		page.once("dialog", (d) => d.accept());
+		await replace.click();
+		await click("Lưu hồ sơ cùng phân cảnh");
+		await page
+			.getByText(/Đã lưu bản 2/)
+			.first()
+			.waitFor();
+		const updatedCharacter = await readCharacter();
+		assert.equal(updatedCharacter.sequence.series.characters[0].name, "Mây");
+		assert.equal(
+			updatedCharacter.sequence.series.characters[0].id,
+			firstCharacter.id,
+		);
+		assert.ok(updatedCharacter.style.includes("Mây"));
+		assert.equal(calls.length, 2);
+		await page.unroute("**/studio-ai/playground");
+		await page.unroute("**/studio-ai/models");
+		console.log(
+			"PASS TEP-08 cancel, preview, quota, select, persist, replace from upload",
+		);
+		await page.goto(home);
+		await style.selectOption("custom");
+		const savedHero = button("Dùng lại Mây khám phá");
+		await savedHero.locator("img").waitFor();
+		await savedHero.press("Enter");
+		assert.equal(await savedHero.getAttribute("aria-pressed"), "true");
+		await page.getByLabel("Nội dung video").fill("Vì sao mây bay?");
+		await inspect("saved-hero");
+		const unexpected = [];
+		const trackReuse = (r) => {
+			if (
+				r.method() === "POST" &&
+				/\/(image|flow-local|playground|studio-ai)$/.test(r.url())
+			)
+				unexpected.push(r.url());
+		};
+		page.on("request", trackReuse);
+		await click("Tạo phân cảnh →");
+		await page.waitForURL("**/studio?item=*");
+		const nextEpisode = new URL(page.url()).searchParams.get("item");
+		assert.notEqual(nextEpisode, customId);
+		const reused = (
+			await (
+				await page.request.get(root + "/board/" + nextEpisode + "/1")
+			).json()
+		).board;
+		assert.deepEqual(reused.sequence.series, updatedCharacter.sequence.series);
+		assert.deepEqual(unexpected, []);
+		page.off("request", trackReuse);
+		assert.equal(reused.topic, "Vì sao mây bay?");
+		assert.equal(reused.sequence.shots.length, 0);
+		console.log(
+			"PASS TEP-10 same-channel character, portrait, no image generation or upload",
+		);
+		await page.goto(home);
+		await style.selectOption("2");
 		await page.getByLabel("Tìm dự án", { exact: true }).fill("không tồn tại");
 		await page.getByText("Không có dự án phù hợp.").waitFor();
 		await click("Lời kể có sẵn");
@@ -776,7 +1023,7 @@ try {
 		await click("Lưu phân cảnh");
 		await page
 			.locator("[data-sequence]")
-			.getByText("Đã lưu bản 1", { exact: true })
+			.getByText("Đã lưu bản 2", { exact: true })
 			.waitFor();
 		await page.reload();
 		await button("Timeline shot 2").waitFor();
@@ -831,6 +1078,7 @@ try {
 		await button("Tạo 2 ảnh còn thiếu · 0 credit").waitFor();
 		await inspect("review");
 		await page.getByRole("link", { name: "← Dự án" }).click();
+		await style.selectOption("0");
 		await page.getByLabel("Nội dung video").fill("Ly cà phê đầu ngày");
 		await click("Tạo phân cảnh →");
 		await page.getByRole("textbox", { name: "Chủ đề video" }).waitFor();
@@ -843,6 +1091,7 @@ try {
 			r.fulfill({
 				json: {
 					...available,
+					enabled: true,
 					cloud: ["gemini:gemini-3.8-flash", "gemini:gemini-3.5-flash-lite"],
 					quotas: topicCalls
 						? [
@@ -2042,8 +2291,10 @@ try {
 		// Mirror the test deployment at the local HTTPS origin. Never hit the real bridge.
 		const origin = "https://localhost:44409";
 		const calls = [];
+		const dynamicTep = process.argv.includes("--tep-dynamic");
 		const mixedTep = process.argv.includes("--tep-mixed");
-		const tep = mixedTep || process.argv.includes("--tep");
+		const flowTep = process.argv.includes("--tep-flow");
+		const tep = flowTep || mixedTep || process.argv.includes("--tep");
 		const curious = tep || process.argv.includes("--curious");
 		const gallery = curious || process.argv.includes("--gallery");
 		const stale = process.argv.includes("--stale-shot");
@@ -2075,6 +2326,8 @@ try {
 				});
 			if (input.closeVideo) return route.fulfill({ status: 204 });
 			calls.push(input);
+			if (flowTep && input.kind === "video")
+				return route.fulfill({ status: 422, body: "PRICE" });
 			if (curious && input.kind === "character")
 				return route.fulfill({ body: "REGISTERED" });
 			if (curious)
@@ -2200,7 +2453,55 @@ try {
 				}
 			}
 		};
-		if (mixedTep) {
+		if (flowTep) {
+			await click("Phân cảnh linh hoạt");
+			await click("Hoạt hình 2D · Nhân vật khám phá");
+			await click("Dùng mẫu Tép có sẵn");
+			page.once("dialog", (d) => d.accept());
+			await click("Thử 10 cảnh 2D · Cốc nước đá");
+			const source = page.getByLabel("Nguồn hoạt hình Tép");
+			await source.selectOption("flow");
+			assert.equal(await page.getByAltText("Gợi ý 2D").count(), 0);
+			const create = "Tạo bằng Flow · 10 ảnh còn thiếu";
+			page.once("dialog", (d) => d.dismiss());
+			await click(create);
+			assert.equal(calls.length, 0);
+			await source.selectOption("library");
+			await button("Dùng 10 clip 2D · 0 credit").waitFor();
+			await source.selectOption("flow");
+			page.on("dialog", (d) => d.accept());
+			await click(create);
+			await button("Ảnh phân cảnh · 10/10").waitFor({ timeout: 60000 });
+			assert.equal(calls.length, 10);
+			for (const [i, c] of calls.entries()) {
+				assert.equal(c.kind, "image");
+				assert.equal(c.limit, 0);
+				assert.equal(Boolean(c.reference), i !== 6 && i !== 7);
+			}
+			const saved = await (await page.request.get(boardUrl)).json();
+			assert.ok(
+				saved.board.sequence.shots.every(
+					(s) => s.image && !s.image.approved && !s.image.clipDigest,
+				),
+			);
+			await click("Trang trước");
+			await click("Duyệt ảnh đã tạo trên trang này");
+			await click("Tạo 8 clip còn thiếu · 0 credit");
+			await page
+				.getByText("Flow chưa xác nhận giá trong giới hạn. Đã dừng.", {
+					exact: true,
+				})
+				.first()
+				.waitFor();
+			assert.equal(calls.length, 11);
+			assert.equal(calls[10].kind, "video");
+			assert.equal(calls[10].limit, 0);
+			assert.match(calls[10].prompt, /wet glass/);
+			assert.deepEqual(errors, []);
+			console.log(
+				"PASS Tép Flow-only: 10 photos, two diagrams, zero cap, stop on price",
+			);
+		} else if (mixedTep) {
 			await click("Phân cảnh linh hoạt");
 			await click("Hoạt hình 2D · Nhân vật khám phá");
 			await click("Dùng mẫu Tép có sẵn");
@@ -2213,6 +2514,7 @@ try {
 			await click("Ảnh phân cảnh · 0/2");
 			await page.getByAltText("Gợi ý 2D").waitFor({ timeout: 5000 });
 			page.on("dialog", (d) => d.accept());
+			await page.getByLabel("Nguồn hoạt hình Tép").selectOption("library");
 			await click("Dùng 1 clip 2D · 0 credit");
 			await button("Ảnh phân cảnh · 1/2").waitFor({ timeout: 30000 });
 			assert.equal(calls.length, 0);
@@ -2235,24 +2537,127 @@ try {
 			await click("Thử 10 cảnh 2D · Cốc nước đá");
 			const readBoard = async () => (await page.request.get(boardUrl)).json();
 			assert.equal(await page.getByAltText("Gợi ý 2D").count(), 8);
-			await button("Dùng 10 clip 2D · 0 credit").waitFor({ timeout: 6000 });
-			page.once("dialog", (d) => d.dismiss());
-			await click("Dùng 10 clip 2D · 0 credit");
-			assert.equal(calls.length, 0);
-			await page
-				.getByText("Chọn clip 2D cho khung này", { exact: true })
-				.click();
-			await page.getByLabel("Mẫu chuyển động Tép").selectOption("10");
-			await inspectStudio("tep");
-			page.on("dialog", (d) => d.accept());
-			await click("Dùng clip này");
-			await button("Dùng 9 clip 2D · 0 credit").waitFor({ timeout: 30000 });
-			const first = (await readBoard()).board.sequence.shots[0].image;
-			assert.ok(first.clipDigest && !first.approved);
-			await click("Dùng 9 clip 2D · 0 credit");
-			await button("Ảnh phân cảnh · 10/10").waitFor({ timeout: 100000 });
+			const viet = dynamicTep && process.argv.includes("--tep-vietnamese");
+			let first;
+			if (viet) {
+				const saveDraft = page.waitForResponse(
+					(r) => r.url() === boardUrl && r.request().method() === "POST",
+				);
+				await click("Lưu phân cảnh");
+				assert.ok((await saveDraft).ok());
+				const draft = await readBoard();
+				const lines = JSON.parse(
+					await readFile("reference/curious-character/dew/lines.json", "utf8"),
+				);
+				for (const [i, shot] of draft.board.sequence.shots.entries()) {
+					assert.equal(shot.narration, lines[i].join(" "));
+					const pcm = execFileSync("ffmpeg", [
+						"-v",
+						"error",
+						"-i",
+						".local/tep-test/vi/s" + i + ".wav",
+						"-af",
+						"aresample=16000,apad=pad_len=3200",
+						"-ar",
+						"16000",
+						"-ac",
+						"1",
+						"-f",
+						"s16le",
+						"pipe:1",
+					]);
+					const res = await post(boardUrl + "/voice", {
+						data: pcm.toString("base64"),
+					});
+					assert.ok(res.ok());
+					const voice = await res.json();
+					assert.ok(voice.durationMs <= 10000);
+					shot.voiceDigest = voice.digest;
+					shot.durationMs = voice.durationMs;
+				}
+				assert.equal((await post(boardUrl, draft)).status(), 200);
+				await page.reload();
+				await click("Ảnh phân cảnh · 0/10");
+			}
+			if (dynamicTep) {
+				page.on("dialog", (d) => d.accept());
+				await page.getByText("Chọn động tác Tép cho khung này").click();
+				await inspectStudio("tep-dynamic");
+				await click("Dựng 10 cảnh Tép trên máy");
+				await button("Ảnh phân cảnh · 10/10")
+					.or(
+						page
+							.getByRole("status")
+							.filter({
+								hasText:
+									/lỗi|không thể|không hỗ trợ|không khớp|chưa hỗ trợ|không hợp lệ/i,
+							})
+							.first(),
+					)
+					.first()
+					.waitFor({ timeout: 240000 });
+				if (!(await button("Ảnh phân cảnh · 10/10").isVisible()))
+					throw Error(await page.getByRole("status").first().innerText());
+			} else {
+				await page.getByLabel("Nguồn hoạt hình Tép").selectOption("library");
+				await button("Dùng 10 clip 2D · 0 credit").waitFor({ timeout: 6000 });
+				page.once("dialog", (d) => d.dismiss());
+				await click("Dùng 10 clip 2D · 0 credit");
+				assert.equal(calls.length, 0);
+				await page
+					.getByText("Chọn clip 2D cho khung này", { exact: true })
+					.click();
+				await page.getByLabel("Mẫu chuyển động Tép").selectOption("10");
+				await inspectStudio("tep");
+				page.on("dialog", (d) => d.accept());
+				await click("Dùng clip này");
+				await button("Dùng 9 clip 2D · 0 credit").waitFor({ timeout: 30000 });
+				first = (await readBoard()).board.sequence.shots[0].image;
+				assert.ok(first.clipDigest && !first.approved);
+				const other = await context.newPage();
+				await other.route("https://localhost:44410/**", (r) => r.abort());
+				other.on("dialog", (dialog) => dialog.accept());
+				await other.goto(page.url().replace(origin, APP_BASE_URL));
+				await other
+					.getByRole("button", { name: "Ảnh phân cảnh · 1/10" })
+					.click();
+				await other.getByLabel("Nguồn hoạt hình Tép").selectOption("library");
+				const staleBatch = other.getByRole("button", {
+					name: "Dùng 9 clip 2D · 0 credit",
+				});
+				await staleBatch.waitFor();
+				let uploads = 0;
+				context.on("request", (req) => {
+					if (req.url() === boardUrl + "/clip" && req.method() === "POST")
+						uploads++;
+				});
+				// Hold the first real upload until the stop request is registered.
+				await page.route(
+					boardUrl + "/clip",
+					async (route) => {
+						await click("Dừng sau clip này");
+						await route.fallback();
+					},
+					{ times: 1 },
+				);
+				await click("Dùng 9 clip 2D · 0 credit");
+				await button("Dùng 8 clip 2D · 0 credit").waitFor({ timeout: 30000 });
+				const paused = await readBoard();
+				await staleBatch.click();
+				await other
+					.getByText(/đã đổi ở nơi khác/)
+					.first()
+					.waitFor();
+				await other.close();
+				assert.equal(uploads, 1);
+				assert.deepEqual(await readBoard(), paused);
+				await click("Dùng 8 clip 2D · 0 credit");
+				await button("Ảnh phân cảnh · 10/10").waitFor({ timeout: 100000 });
+				assert.equal(uploads, 9);
+			}
 			const done = await readBoard();
-			assert.deepEqual(done.board.sequence.shots[0].image, first);
+			if (first) assert.deepEqual(done.board.sequence.shots[0].image, first);
+
 			assert.ok(
 				done.board.sequence.shots.every(
 					(s) => s.image?.clipDigest && !s.image.approved,
@@ -2268,6 +2673,39 @@ try {
 			);
 			await click("Lưu phân cảnh");
 			assert.ok((await save).ok());
+			const voiced = process.argv.includes("--tep-voice");
+			if (voiced) {
+				const saved = await readBoard();
+				const sequence = saved.board.sequence;
+				const lead = sequence.shots[0];
+				const pcm = execFileSync("ffmpeg", [
+					"-v",
+					"error",
+					"-i",
+					".local/tep-voice.wav",
+					"-af",
+					"apad",
+					"-t",
+					String(lead.durationMs / 1000),
+					"-ar",
+					"16000",
+					"-ac",
+					"1",
+					"-f",
+					"s16le",
+					"pipe:1",
+				]);
+				const response = await post(boardUrl + "/voice", {
+					data: pcm.toString("base64"),
+				});
+				assert.ok(response.ok());
+				const voice = await response.json();
+				assert.equal(voice.durationMs, lead.durationMs);
+				lead.voiceDigest = voice.digest;
+				lead.narration = "Is the glass leaking? Look closely.";
+				sequence.source = sequence.shots.map((s) => s.narration).join(" ");
+				assert.equal((await post(boardUrl, saved)).status(), 200);
+			}
 			await page.reload();
 			await click("Ảnh phân cảnh · 10/10");
 			await click("Xuất MP4");
@@ -2276,22 +2714,63 @@ try {
 			assert.ok(await file.isVisible());
 			await click("Xem trước MP4");
 			await page.waitForFunction(
-				() => {
+				(seconds) => {
 					const v = document.querySelector(
 						'video[aria-label="Bản MP4 đã ghép"]',
 					);
 					return (
 						v?.videoWidth === 720 &&
 						v.videoHeight === 1280 &&
-						Math.abs(v.duration - 31.85) < 0.05
+						Math.abs(v.duration - seconds) < 0.05
 					);
 				},
-				undefined,
+				done.board.sequence.shots.reduce((sum, s) => sum + s.durationMs, 0) /
+					1000,
 				{ timeout: 10000 },
 			);
 			assert.deepEqual(errors, []);
 			assert.equal(calls.length, 0);
-			console.log("PASS local Tép MP4 after review, save, reload");
+			const movie = await page.request.get(await file.getAttribute("href"));
+			assert.ok(movie.ok());
+			await mkdir(".local/tep-test", { recursive: true });
+			const karaokeTep = viet && process.argv.includes("--tep-karaoke");
+			const output = karaokeTep
+				? ".local/tep-test/tep-karaoke.mp4"
+				: viet
+					? ".local/tep-test/tep-vi.mp4"
+					: dynamicTep
+						? ".local/tep-test/tep-dynamic.mp4"
+						: voiced
+							? ".local/tep-test/docker-voice.mp4"
+							: ".local/tep-test/docker.mp4";
+			await writeFile(output, await movie.body());
+			if (viet) {
+				const { verifyVietnamese } = await import("./tep-verify.mjs");
+				verifyVietnamese(output, karaokeTep);
+			} else if (voiced) {
+				const samples = execFileSync("ffmpeg", [
+					"-v",
+					"error",
+					"-i",
+					output,
+					"-t",
+					"2",
+					"-ar",
+					"16000",
+					"-ac",
+					"1",
+					"-f",
+					"s16le",
+					"pipe:1",
+				]);
+				assert.ok(samples.some((b) => b !== 0));
+			}
+			console.log(
+				dynamicTep
+					? "PASS local Tép dynamic, review, reload, MP4"
+					: "PASS local Tép stop, stale tab, resume, review, reload, MP4",
+				output,
+			);
 		} else if (curious) {
 			await click("Phân cảnh linh hoạt");
 			await click("Hoạt hình 2D · Nhân vật khám phá");

@@ -50,6 +50,7 @@ try {
 	const button = (name) => page.getByRole("button", { name, exact: true });
 	await redis.set(editorialHostKey(ws.id), "1", "EX", 100);
 	await page.goto(home);
+	await page.getByLabel("Phong cách", { exact: true }).selectOption("0");
 	await page.getByLabel("Nội dung video").fill("Vì sao bầu trời có màu xanh?");
 	await button("Tạo phân cảnh →").click();
 	await page.getByText(/AI tìm nguồn/).waitFor();

@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { createServer as createLocal, get as getLocal } from "node:http";
 import { createServer, get } from "node:https";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -134,14 +135,16 @@ export const snapshot = async () => ({
 	time: Date.now(),
 });
 
-function owner(workspace, cookie, ca) {
+function owner(workspace, cookie, ca, local = false) {
 	const session = cookie?.match(
 		/(?:^|;\s*)(nextsocial_session=[a-f0-9]{64})(?:;|$)/,
 	)?.[1];
 	if (!session) return false;
 	return new Promise((resolve) => {
-		const req = get(
-			origin + "/api/v1/workspaces/" + workspace,
+		const req = (local ? getLocal : get)(
+			(local ? "http://127.0.0.1:44006" : origin) +
+				"/api/v1/workspaces/" +
+				workspace,
 			{ ca, headers: { Cookie: session }, timeout: 5000 },
 			(res) => {
 				let body = "";
@@ -197,15 +200,22 @@ export async function dispatch(body, start = login) {
 		return [400];
 	return [await start(tool)];
 }
-export function serve(workspace, tls, authorize = owner, action = dispatch) {
+export function serve(
+	workspace,
+	tls,
+	authorize = owner,
+	action = dispatch,
+	local = false,
+) {
 	if (!/^[a-zA-Z0-9_-]{3,100}$/.test(workspace)) throw Error("workspace");
-	return createServer(tls, async (req, res) => {
+	const allowedOrigin = local ? "http://127.0.0.1:33006" : origin;
+	const listener = async (req, res) => {
 		const h = req.headers;
 		const reply = (status, data = {}) => {
 			res.writeHead(status, {
 				"Content-Type": "application/json",
 				"Cache-Control": "no-store",
-				"Access-Control-Allow-Origin": origin,
+				"Access-Control-Allow-Origin": allowedOrigin,
 				"Access-Control-Allow-Credentials": "true",
 				"Access-Control-Allow-Headers": "content-type,x-nextsocial",
 				"Access-Control-Allow-Methods": "POST,OPTIONS",
@@ -213,8 +223,8 @@ export function serve(workspace, tls, authorize = owner, action = dispatch) {
 			res.end(JSON.stringify(data));
 		};
 		if (
-			h.origin !== origin ||
-			h.host !== "localhost:44411" ||
+			h.origin !== allowedOrigin ||
+			h.host !== (local ? "127.0.0.1:44412" : "localhost:44411") ||
 			req.url !== "/api/v1/cli/" + workspace
 		)
 			return reply(403);
@@ -229,7 +239,8 @@ export function serve(workspace, tls, authorize = owner, action = dispatch) {
 		try {
 			if (!h.cookie?.match(/(?:^|;\s*)nextsocial_session=[a-f0-9]{64}(?:;|$)/))
 				return reply(401);
-			if (!(await authorize(workspace, h.cookie, tls.cert))) return reply(403);
+			if (!(await authorize(workspace, h.cookie, tls?.cert, local)))
+				return reply(403);
 			let body = "";
 			for await (const chunk of req) body += chunk;
 			const [status, data] = await action(JSON.parse(body));
@@ -237,15 +248,23 @@ export function serve(workspace, tls, authorize = owner, action = dispatch) {
 		} catch {
 			reply(400);
 		}
-	});
+	};
+	return local ? createLocal(listener) : createServer(tls, listener);
 }
 if (
 	process.argv[1] &&
 	import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-	const cert = readFileSync(".local/https/localhost.crt");
-	serve(process.argv[2], {
-		cert,
-		key: readFileSync(".local/https/localhost.key"),
-	}).listen(44411, "127.0.0.1");
+	if (process.argv[3] === "--tep") {
+		serve(process.argv[2], null, owner, dispatch, true).listen(
+			44412,
+			"127.0.0.1",
+		);
+	} else {
+		const cert = readFileSync(".local/https/localhost.crt");
+		serve(process.argv[2], {
+			cert,
+			key: readFileSync(".local/https/localhost.key"),
+		}).listen(44411, "127.0.0.1");
+	}
 }

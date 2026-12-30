@@ -8,44 +8,23 @@ import {
 	registerCharacter,
 } from "../flow/flow-local";
 import { photo } from "../media/studio-media";
+import { CharacterDesigner, type Design } from "./character-designer";
+import { CharacterSheet } from "./character-sheet";
+import { characterLook, portraitPrompt, variants } from "./character-skill";
 import { verifiedBytes } from "./image-queue";
+
 import css from "./sequence.module.css";
 import { Frame } from "./sequence-gallery";
-import { tepDigest } from "./tep-library";
+import { portraitData, tep } from "./tep-profile";
 
-const tep = {
-	curious: true,
-	name: "Tép khám phá",
-	cast: "Tò mò, hài hước, thích tự thử trước khi kết luận.",
-	setting:
-		"Sân thượng có mái hiên sọc san hô và kem, bàn gỗ sáng. Qua kính lúp chuyển sang thế giới vi mô rồi trở về điểm xuất phát.",
-	look: "Original 2D cartoon, rounded silhouettes, navy outlines, mint and coral palette, flat shadows, expressive eyes.",
-	characters: [
-		{
-			name: "Tép",
-			appearance:
-				"Tắc kè xanh bạc hà, đầu tròn, mắt to, đuôi cuộn, ba chấm má, ngón chân tròn.",
-			wardrobe:
-				"Kính tròn vàng, khăn cam, túi da nâu đeo chéo có khóa hình sao vàng bốn cánh.",
-		},
-	],
-} as const;
-export function curiousProfile(): SeriesProfile {
-	return {
-		...tep,
-		characters: [{ ...tep.characters[0], id: crypto.randomUUID() }],
-	};
-}
-const variants = [
-	"compact silhouette, two-head proportions, lively eyes",
-	"longer limbs, adventurous explorer pose",
-	"round oversized head, tiny feet, mischievous smile",
-	"angular silhouette, one raised eyebrow, thoughtful stance",
-];
+export { curiousProfile } from "./tep-profile";
+
 type Props = {
+	shots: import("@ns/contracts").SequenceShot[];
 	apiBase: string;
 	path: string;
 	planPath: string;
+	submit: (cmd: object) => Promise<import("@ns/contracts").StudioResult>;
 	profile: SeriesProfile;
 	change: (v: SeriesProfile) => void;
 	run: (fn: () => Promise<void>) => Promise<void>;
@@ -53,9 +32,11 @@ type Props = {
 	dirty: boolean;
 };
 export function CuriousPanel({
+	shots,
 	apiBase,
 	path,
 	planPath,
+	submit,
 	profile,
 	change,
 	run,
@@ -124,14 +105,7 @@ export function CuriousPanel({
 		profile.look === tep.look &&
 		!list.length;
 	async function chooseTep() {
-		const res = await fetch("/studio/tep-portrait.jpg", { redirect: "error" });
-		if (!res.ok) throw Error("Không tải được ảnh Tép.");
-		const bytes = new Uint8Array(await res.arrayBuffer());
-		const data = btoa(
-			Array.from(bytes, (n) => String.fromCharCode(n)).join(""),
-		);
-		await verifiedBytes(data, tepDigest);
-		await accept(data);
+		await accept(await portraitData());
 	}
 	async function design() {
 		if (
@@ -149,14 +123,18 @@ export function CuriousPanel({
 		try {
 			for (const [i, variant] of variants.entries()) {
 				say("Đang tạo mẫu " + (i + 1) + "/4…");
-				const prompt = [
-					"Design one original recurring educational cartoon mascot. Single full body, feet and head visible, clean ivory background, 9:16, no text, no logos, no props covering face. Character name (not lettering): " +
-						hero.name,
-					profile.look,
+				const prompt = portraitPrompt(
 					idea.trim() || [hero.appearance, hero.wardrobe].join(" "),
-					profile.cast,
-					"Explore: " + variant,
-				].join("\n");
+					{
+						name: hero.name,
+						look:
+							idea.trim() && profile.look === tep.look
+								? characterLook
+								: profile.look,
+						cast: profile.cast,
+						variant,
+					},
+				);
 				const file = await generateLocal(
 					planPath,
 					{
@@ -183,27 +161,47 @@ export function CuriousPanel({
 			pending.current = null;
 		}
 	}
-	async function accept(data: string) {
-		const { digest } = BoardAsset.parse(
-			await request(
-				apiBase,
-				path + "/image",
-				{
-					method: "POST",
-					headers: { "Content-Type": "application/json", "X-NextSocial": "1" },
-					body: JSON.stringify(BoardImage.parse({ mime: "image/jpeg", data })),
-				},
-				30000,
-			),
-		);
+	async function accept(data?: string, design?: Design) {
+		const digest = data
+			? BoardAsset.parse(
+					await request(
+						apiBase,
+						path + "/image",
+						{
+							method: "POST",
+							headers: {
+								"Content-Type": "application/json",
+								"X-NextSocial": "1",
+							},
+							body: JSON.stringify(
+								BoardImage.parse({ mime: "image/jpeg", data }),
+							),
+						},
+						30000,
+					),
+				).digest
+			: undefined;
 		change({
 			...profile,
+			look:
+				(design || idea.trim()) && profile.look === tep.look
+					? characterLook
+					: profile.look,
+			...(design ? { name: design.name + " khám phá" } : {}),
 			characters: profile.characters?.map((p, i) =>
 				i
 					? p
 					: {
 							...p,
-							...(idea.trim() ? { appearance: idea.trim(), wardrobe: "" } : {}),
+							...(design
+								? {
+										name: design.name,
+										appearance: design.appearance,
+										wardrobe: "",
+									}
+								: idea.trim()
+									? { appearance: idea.trim(), wardrobe: "" }
+									: {}),
 							portrait: digest,
 						},
 			),
@@ -248,6 +246,43 @@ export function CuriousPanel({
 					/>
 				</div>
 			)}
+			{hero.portrait && (
+				<CharacterSheet
+					stage={{ apiBase, path, shots, lead: hero.id }}
+					key={hero.portrait}
+					apiBase={apiBase}
+					root={path.split("/board/")[0]}
+					path={path}
+					name={hero.name}
+					digest={hero.portrait}
+				/>
+			)}
+			<details>
+				<summary>Đổi nhân vật · Thiết kế bằng AI hoặc tải ảnh</summary>
+				<CharacterDesigner
+					key={hero.id + hero.name + (hero.portrait ?? "")}
+					initial={{
+						name: hero.name,
+						appearance: [hero.appearance, hero.wardrobe]
+							.filter(Boolean)
+							.join(" ")
+							.slice(0, 140),
+					}}
+					apiBase={apiBase}
+					root={path.split("/board/")[0]}
+					submit={submit}
+					apply={(d) => {
+						if (
+							confirm(
+								"Thay nhân vật chính và đặt tên series “" +
+									d.name +
+									" khám phá”? Lời kể và mô tả cảnh cũ vẫn giữ nguyên. Hãy kiểm tra lại trước khi lưu.",
+							)
+						)
+							void run(() => accept(d.data, d));
+					}}
+				/>
+			</details>
 			<label>
 				Ý tưởng tạo mẫu mới
 				<textarea

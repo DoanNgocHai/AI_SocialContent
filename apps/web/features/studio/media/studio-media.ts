@@ -1,7 +1,13 @@
 import type { FilmScene } from "@ns/contracts";
 import { artwork, coffee } from "./coffee";
 
-export async function photo(file: Blob, crop = 50, zoom = 1, vertical = crop) {
+export async function photo(
+	file: Blob,
+	crop = 50,
+	zoom = 1,
+	vertical = crop,
+	fit = false,
+) {
 	const src = URL.createObjectURL(file);
 	const image = new Image();
 	try {
@@ -14,8 +20,8 @@ export async function photo(file: Blob, crop = 50, zoom = 1, vertical = crop) {
 		canvas.height = 1280;
 		const ctx = canvas.getContext("2d");
 		if (!ctx) throw Error("Không thể tạo ảnh.");
-		const scale = Math.max(720 / w, 1280 / h) * zoom;
-		ctx.fillStyle = "#151b29";
+		const scale = (fit ? Math.min : Math.max)(720 / w, 1280 / h) * zoom;
+		ctx.fillStyle = fit ? "#fffaf1" : "#151b29";
 		ctx.fillRect(0, 0, 720, 1280);
 		ctx.drawImage(
 			image,

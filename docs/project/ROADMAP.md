@@ -1,5 +1,39 @@
 # Lộ trình triển khai một người
 
+## 31/12/2026 · TEP-14 đến TEP-16 · Cảnh nói 10 giây
+
+Đã triển khai local phạm vi cảnh 10 giây của TEP-14, TEP-15 và TEP-16. Kết quả cùng các giới hạn trong [tiến độ](PROGRESS.md). Các ghi chú ngày 30/12 mô tả mốc trước khi tích hợp. Còn kiểm tra chất lượng kịch bản AI thật và biểu cảm trên nhân vật mới trước khi mở rộng ghép tập.
+
+## 30/12/2026 · TEP-12 và TEP-13 · Thử chuyển động hai chân
+
+Đã có bản thử chính diện với Mướp và robot khác tỷ lệ. Năm động tác dùng chung trong trình thử. TEP-12 cần nghiệm thu thêm bảng thật có tay tách rõ, xử lý chi tiết chồng nhau và các góc khác. TEP-13 đã kiểm chứng cục bộ trên hai mẫu. TEP-14 đến TEP-16 chưa tích hợp.
+
+## 30/12/2026 · TEP-12 · Bộ khớp thử nghiệm của Mướp
+
+Chủ dự án đã duyệt bảng Mướp gồm góc nghiêng phải. Studio đã lưu và đọc lại trạng thái duyệt. Góc chính diện được vẽ lại thủ công bằng các lớp Canvas, có chín điểm điều khiển và vòng thử 6 giây. Trong Studio 33006, tải lại đúng .local/tep-test/muop-flow.png, chọn mẫu và mở Góc nhìn và biểu cảm. Trình chỉnh khớp chỉ xuất hiện với bảng Mướp đã duyệt. Giữ 10 phiên bản gần nhất trên trình duyệt, theo workspace, ảnh và phiên bản bộ khớp.
+
+TEP-12 mới đạt mẫu chính diện của Mướp. Chưa tự động tách lớp hoặc suy ra khớp từ ảnh tùy ý. Cần kiểm chứng nhân vật thứ hai và các góc khác trước khi coi chuyển động dùng chung đã hoàn thành. Chưa ghép lời và chưa đưa hiệu chỉnh vào luồng dựng tập.
+
+## 30/12/2026 · TEP-11 · Bảng góc nhìn và biểu cảm
+
+Đã tạo đúng một bảng thật cho Mướp với Flow báo 0 credit. Ảnh gốc .local/tep-test/muop-flow.png và kết quả .local/tep-test/muop-sheet.png (1530×2720). Có 3 góc toàn thân, cười, ngạc nhiên và suy nghĩ. Hình nghiêng quay phải dù prompt yêu cầu trái. Bảng đã được duyệt ở bước TEP-12.
+
+## 30/12/2026 · TEP-10 đến TEP-16 · Chuyển động dùng chung
+
+Đã thống nhất dùng lại bộ xương và hành động theo cấu trúc cơ thể. Mỗi nhân vật cần bộ ảnh, lớp hình, điểm khớp và kiểm tra riêng. Lưu kết quả hiệu chỉnh theo nhân vật để tập sau dùng lại. Ưu tiên nhóm hai chân với Mướp và một nhân vật có tỷ lệ khác. Các nhóm bốn chân, có cánh, không chân và cấu trúc đặc biệt sẽ cần mẫu phù hợp sau khi kiểm chứng nhóm đầu tiên.
+
+| Mục | Phạm vi | Kiểm chứng |
+|---|---|---|
+| TEP-10 | Thư viện nhân vật theo kênh | Chọn lại hồ sơ trước chủ đề, giữ ảnh và ID, không tạo ảnh lại |
+| TEP-11 | Bộ góc nhìn và biểu cảm | So sánh mẫu với ảnh gốc, giữ tỷ lệ, màu, kính, khăn và túi. Người dùng duyệt trước khi đưa vào bộ chuyển động |
+| TEP-12 | Lớp hình, khớp và bộ xương hai chân | Tách bộ phận, bổ sung vùng bị che, đề xuất khớp và cho phép sửa bằng tay. Lưu theo phiên bản |
+| TEP-13 | Các động tác dùng chung | Chớp mắt, nghiêng đầu, giơ tay. Cùng một động tác dùng được cho hai nhân vật mà không viết riêng |
+| TEP-14 | Khẩu hình theo giọng | Khớp nhịp nói, nghỉ và kết câu. Xem trước rồi duyệt hoặc chỉnh |
+| TEP-15 | Chọn hành động theo kịch bản | AI chỉ chọn động tác được hỗ trợ. Cho phép đổi thủ công theo cảnh |
+| TEP-16 | Kết xuất local | Dựng thử Mướp 10 giây có chớp mắt, nói, nghiêng đầu, giơ tay. Kiểm tra khớp, phụ kiện, chuyển động và đồng bộ âm thanh |
+
+Flow dùng cho ảnh theo từng lượt xác nhận 0 credit. Dựng chuyển động và ghép video trên máy. Các phần TEP-13 đến TEP-16 là kế hoạch, chưa xác nhận khả năng tự động gắn khớp từ một ảnh tùy ý.
+
 ## 30/12/2026 · V04–V07
 
 Mốc tiếp theo là sửa và kiểm chứng một tập hoàn chỉnh, ưu tiên độ khớp giữa hành động và ảnh, câu mở và kết luận, rồi nghe chuyển giọng qua các khung. Xem [kết quả thử](EDITORIAL_WORKFLOW.md) và [cách dùng](VIDEO_STUDIO_V3.md). Duyệt đầu ra trước khi xét S16.

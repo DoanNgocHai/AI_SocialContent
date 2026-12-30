@@ -1,5 +1,47 @@
 # Video Engine — MVP và nâng cao
 
+## 31/12/2026 · TEP-14 đến TEP-16 · Cảnh nói 10 giây
+
+Trên Chrome localhost, mở Hồ sơ series của tập 2D có nhân vật đã duyệt bảng. Trong Góc nhìn và biểu cảm → Khẩu hình và xuất MP4, chọn khung có nhân vật chính, dùng giọng của khung hoặc nhập lời và chọn tệp cục bộ dài 0,5–10 giây. Khi thiết kế nhân vật ngoài tập chỉ có chế độ thử cục bộ. Trình duyệt xác minh SHA-256 và thời lượng giọng lấy từ bảng. Đổi khung làm mất bản xem thử trước đó.
+
+Với series curious, chỉ dẫn AI của topic và sequence yêu cầu motion bắt đầu bằng Wave., Blink., Tilt., Raise., Point. hoặc Rest. Trình thử chỉ đọc sáu lựa chọn này. Khi thiếu chỉ dẫn hợp lệ, lời kể gợi ý động tác theo quy tắc cục bộ. Đổi tay trong Động tác của khung sẽ lưu trên trình duyệt theo workspace, bảng, ảnh, dự án và khung. Chọn lại dòng đầu để xóa thay đổi. Không sửa nội dung motion của dự án.
+
+Phát và tua để kiểm tra mí mắt, khẩu hình, tay và phụ kiện. Chỉnh độ mở hoặc trễ ±500 ms, chỉnh tâm miệng với nhân vật tách lớp nếu cần. Độ trễ dương làm miệng chuyển động muộn hơn. Mọi thay đổi về lời, động tác, khớp hoặc âm thanh đều cần duyệt lại. Chọn Duyệt khẩu hình và động tác → Xuất MP4 có giọng → Tải MP4. Bản thử dài 10 giây, phần sau giọng giữ im lặng. Xuất tại máy bằng H.264 và AAC hoặc Opus tùy trình duyệt. Tệp và giọng thử không tải lên máy chủ. Chưa tự gắn MP4 vào tập. Khẩu hình là ước lượng từ âm lượng và nguyên âm, chưa căn chỉnh âm vị riêng.
+
+## 30/12/2026 · TEP-12 và TEP-13 · Thử chuyển động hai chân
+
+Trong Studio local, mở Góc nhìn và biểu cảm trên nhân vật có bảng đã duyệt. Mướp giữ lớp vẽ riêng theo mã SHA-256. Với bảng khác, front-model.ts đọc ô đầu của lưới 2 × 3 dọc 9:16 trên máy. Thuật toán đo khoảng trống và đường biên, tách đầu, thân, hai chân, hai cánh tay và hai cẳng tay. Màu gần khớp được dùng để bù phần khuất nhỏ. Hai tâm mắt điều khiển mí. Kiểm tra tư thế gốc, chỉnh từng điểm rồi xem ở biên độ lớn trước khi lưu. Trình duyệt giữ 10 phiên bản theo phạm vi workspace, ảnh và bảng.
+
+Chỉ áp dụng cho góc chính diện thấy rõ cổ, tay tách thân, chân rời nhau, nền trơn. Chưa tách riêng đuôi, tóc và phụ kiện chồng chi, chưa phục hồi vùng khuất lớn. Nếu thấy đường cắt sai, giữ bản gốc. Chỉ hướng là duỗi cánh tay theo hướng, chưa đổi hình ngón tay. Hành động trong trình thử chưa điều khiển video của tập.
+
+Dùng Node 24 và Chrome. Chạy pnpm test:tep, node tests/integration/biped.mjs --video và node scripts/muop-preview.mjs --pair theo thứ tự. Cần FFmpeg cho video. Mở .local/tep-test/muop-rig/shared.html hoặc shared.mp4. Robot là ảnh thử do mã kiểm thử vẽ ở ô đầu, không phải bảng đã duyệt của người dùng.
+
+## 30/12/2026 · TEP-12 · Bộ khớp thử nghiệm của Mướp
+
+Chủ dự án đã duyệt bảng Mướp gồm góc nghiêng phải. Studio đã lưu và đọc lại trạng thái duyệt. Góc chính diện được vẽ lại thủ công bằng các lớp Canvas, có chín điểm điều khiển và vòng thử 6 giây. Trong Studio 33006, tải lại đúng .local/tep-test/muop-flow.png, chọn mẫu và mở Góc nhìn và biểu cảm. Trình chỉnh khớp chỉ xuất hiện với bảng Mướp đã duyệt. Giữ 10 phiên bản gần nhất trên trình duyệt, theo workspace, ảnh và phiên bản bộ khớp.
+
+TEP-12 mới đạt mẫu chính diện của Mướp. Chưa tự động tách lớp hoặc suy ra khớp từ ảnh tùy ý. Cần kiểm chứng nhân vật thứ hai và các góc khác trước khi coi chuyển động dùng chung đã hoàn thành. Chưa ghép lời và chưa đưa hiệu chỉnh vào luồng dựng tập.
+
+## 30/12/2026 · TEP-11 · Bảng góc nhìn và biểu cảm
+
+Trên Studio 33006, chọn nhân vật có ảnh trong Tự thiết kế nhân vật hoặc mở Hồ sơ series trong tập 2D. Mở Góc nhìn và biểu cảm để so sánh với ảnh gốc. Chủ workspace xác nhận gửi một JPEG tham chiếu cùng mô tả bố cục tới Flow. Chỉ tạo khi giao diện báo x1 và 0 credit. Có thể tải PNG, bỏ bản xem thử hoặc duyệt. Chỉ thay bảng cũ sau khi duyệt.
+
+Dùng scripts/start-tep-flow.ps1 và đúng thư mục riêng của ns-check. Dịch vụ giữ PNG trong jobs, lưu liên kết bản chờ và bản duyệt trong sheets theo workspace và SHA-256 của ảnh tham chiếu. Mở lại đúng ảnh để đọc bảng mà không gửi lại Flow. Bỏ bản xem thử chỉ gỡ liên kết chờ, không xóa PNG. Khi đổi máy hoặc ảnh được mã hóa lại, mã ảnh có thể thay đổi.
+
+Đã tạo đúng một bảng thật cho Mướp với Flow báo 0 credit. Ảnh gốc .local/tep-test/muop-flow.png và kết quả .local/tep-test/muop-sheet.png (1530×2720). Có 3 góc toàn thân, cười, ngạc nhiên và suy nghĩ. Hình nghiêng quay phải dù prompt yêu cầu trái. Bảng đã được duyệt ở bước TEP-12.
+
+## 30/12/2026 · TEP-09 · Ảnh nhân vật Google Flow
+
+Studio 127.0.0.1:33006 → Hoạt hình 2D · Tự thiết kế nhân vật → đặt tên, mô tả → Tạo 1 mẫu bằng Google Flow · 0 credit. Xem prompt rồi xác nhận. Mỗi lần chỉ tạo một ảnh. Dùng mẫu để gắn vào nháp, tạo phân cảnh để lưu. Chỉ gửi mô tả và chỉ dẫn 2D. Chưa gửi chân dung để chỉnh sửa và chưa dùng Flow cho chuyển động.
+
+Sau khi khởi động lại máy chạy `./scripts/start-tep-flow.ps1` với gflow-cli 0.124.0 và hồ sơ ns-check trong thư mục riêng. Cần .local/tep-test/editorial.workspace như phần CLI. Bộ kết nối 127.0.0.1:44413 kiểm tra origin, host, workspace và phiên OWNER tại API 44006. Chỉ nhận yêu cầu ảnh đơn, slot 0, limit 0. Kiểm tra giá 0 credit và x1 hai lần trước khi gửi. Khi lỗi, kiểm tra Flow trước khi thử lại.
+
+Đã chạy một lượt thật theo yêu cầu qua Chrome trên Studio local. Ảnh Mướp toàn thân có kính xanh, khăn vàng và túi đeo chéo. PNG 1530×2720 tại .local/tep-test/muop-flow.png. Đã chọn được mẫu, chưa lưu vào dự án. Đạt typecheck web, build Docker và 19 test_service/test_video_batch ngoại tuyến. Chưa chạy CI hay phát hành.
+
+## 30/12/2026 · TEP-06 · Tép 2D theo lời đọc
+
+Studio ưu tiên Dựng 2D theo lời · Trên máy cho Tép. Dùng Chrome, Canvas và WebCodecs cho từng cảnh, worker FFmpeg ghép video với lời. Hướng dẫn và điều kiện thử ở [TEP-06](project/TEP_HANDOFF.md). Các mục Flow bên dưới là tùy chọn riêng.
+
 ## 29/12/2026 · S13 · Flow trên timeline linh hoạt
 
 Dùng chung hàng đợi ảnh và clip. Trước khi gửi clip, kiểm tra revision, ID shot, duyệt ảnh, chỉ dẫn và SHA-256 của ảnh. Nếu chưa có motion, gợi ý chuyển động nhẹ theo ảnh. Không thêm lời kể vào prompt mặc định. Sau khi nhận MP4, chuẩn hóa qua API clip và lưu ngay một revision. Xung đột phiên bản làm dừng hàng đợi.

@@ -1,4 +1,9 @@
-import type { ApprovedOmni } from "../sequence/clip-cost";
+export type ApprovedOmni = {
+	id: string;
+	seconds: number[];
+	total: number;
+	confirmed: true;
+};
 
 const endpoint = "https://localhost:44410/api/v1/flow-local";
 export type LocalScene = {
@@ -13,16 +18,27 @@ export type LocalScene = {
 	batch?: string;
 	last?: boolean;
 };
-async function call(body: object, signal: AbortSignal) {
-	return fetch(endpoint, {
-		method: "POST",
-		headers: { "Content-Type": "application/json", "X-NextSocial": "1" },
-		credentials: "include",
-		redirect: "error",
-		cache: "no-store",
-		body: JSON.stringify(body),
-		signal,
-	});
+async function call(body: object, signal: AbortSignal, portrait = false) {
+	return fetch(
+		portrait ? "http://127.0.0.1:44413/api/v1/flow-local" : endpoint,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json", "X-NextSocial": "1" },
+			credentials: "include",
+			redirect: "error",
+			cache: "no-store",
+			body: JSON.stringify(body),
+			signal,
+		},
+	);
+}
+export async function sheetRequest(
+	plan: string,
+	portrait: string,
+	action: "approve" | "discard" | "pending" | "load" | "review",
+	id?: string,
+) {
+	return call({ plan, portrait, action, id }, AbortSignal.timeout(12000), true);
 }
 export async function checkLocal() {
 	return Boolean(await flowSession());
@@ -58,10 +74,17 @@ export async function generateLocal(
 			prompt: job.prompt,
 			image: video ? job.image : undefined,
 			reference: video ? undefined : job.reference,
+			sheet:
+				job.reference && plan.endsWith("/studio-ai/portrait")
+					? true
+					: undefined,
 			omni: job.omni,
 			limit: job.limit ?? 0,
 		},
 		AbortSignal.any([signal, AbortSignal.timeout(video ? 555000 : 285000)]),
+		job.kind === "image" &&
+			plan.endsWith("/studio-ai/portrait") &&
+			location.origin === "http://127.0.0.1:33006",
 	);
 	if (!res.ok) {
 		const [code, estimate] = (await res.text()).split("|");

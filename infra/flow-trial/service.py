@@ -12,7 +12,9 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ORIGIN = "https://localhost:44409"
+PORTRAIT = __name__ == "__main__" and sys.argv[1:2] == ["--tep-portrait"]
+WORKSPACE = sys.argv[2] if PORTRAIT else None
+ORIGIN = "http://127.0.0.1:33006" if PORTRAIT else "https://localhost:44409"
 ENDPOINT = "/api/v1/flow-local"
 BUSY = threading.Lock()
 LIMIT = 15 * 1024 * 1024
@@ -25,9 +27,19 @@ def validate(data):
                 or not re.fullmatch(r"[\w][\w .'-]{0,39}", data["prompt"])):
             raise ValueError()
         data = {k: v for k, v in data.items() if k != "confirmed"}
-    if not isinstance(data, dict) or data.keys() - {"plan", "id", "slot", "prompt", "kind", "image", "reference", "limit", "batch", "last", "omni"}:
+    if not isinstance(data, dict) or data.keys() - ({"plan", "id", "slot", "prompt", "kind", "image", "reference", "limit", "batch", "last", "omni"} | ({"sheet"} if PORTRAIT else set())):
         raise ValueError()
-    if not re.fullmatch(r"workspaces/[a-zA-Z0-9_-]{1,80}/studio-ai/plan/[0-9a-f-]{36}/[0-9]{1,9}", data["plan"]):
+    if PORTRAIT:
+        keys = {"plan", "id", "slot", "prompt", "kind", "limit"}
+        if "reference" in data:
+            if data.get("sheet") is not True:
+                raise ValueError()
+            keys.update(("sheet", "reference"))
+        if (set(data) != keys
+                or data["kind"] != "image" or data["slot"] != 0
+                or data["plan"] != f"workspaces/{WORKSPACE}/studio-ai/portrait"):
+            raise ValueError()
+    elif not re.fullmatch(r"workspaces/[a-zA-Z0-9_-]{1,80}/studio-ai/plan/[0-9a-f-]{36}/[0-9]{1,9}", data["plan"]):
         raise ValueError()
     if not re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", data["id"]):
         raise ValueError()
@@ -80,10 +92,75 @@ def validate(data):
     return raw
 
 
+def remember_sheet(key, job_id, pending):
+    pointer = Path("sheets", WORKSPACE, key + (".pending" if pending else ""))
+    pointer.parent.mkdir(parents=True, exist_ok=True)
+    temp = pointer.with_suffix(".writing")
+    temp.write_text(job_id, "ascii")
+    temp.replace(pointer)
+
+
+def sheet_action(data):
+    key = data.get("portrait")
+    if not re.fullmatch("[0-9a-f]{64}", key or ""):
+        raise ValueError()
+    pointer = Path("sheets", WORKSPACE, key)
+    pending = pointer.with_suffix(".pending")
+    if data["action"] == "pending" and set(data) == {"plan", "action", "portrait"}:
+        if not pending.is_file():
+            return 404, "EMPTY"
+        identifier = pending.read_text("ascii")
+        if not re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", identifier):
+            raise ValueError()
+        return 200, identifier
+    if data["action"] in ("approve", "review", "discard") and set(data) == {"plan", "action", "portrait", "id"}:
+        job_id = data["id"]
+    elif data["action"] == "load" and set(data) == {"plan", "action", "portrait"}:
+        if not pointer.is_file():
+            return 404, "EMPTY"
+        job_id = pointer.read_text("ascii")
+    else:
+        raise ValueError()
+    if not re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", job_id):
+        raise ValueError()
+    folder = Path("jobs", job_id)
+    marker = folder / "sheet-owner"
+    if not marker.is_file() or marker.read_text("ascii") != WORKSPACE + "/" + key:
+        return 404, "EMPTY"
+    image = folder / "image.png"
+    if not image.is_file() or not 12 < image.stat().st_size <= LIMIT:
+        return 404, "FILE"
+    if data["action"] == "load":
+        return 200, image.read_bytes()
+    if not pending.is_file() or pending.read_text("ascii") != job_id:
+        return 409, "STALE"
+    if data["action"] == "review":
+        return 200, image.read_bytes()
+    if data["action"] == "approve":
+        remember_sheet(key, job_id, False)
+    pending.unlink(missing_ok=True)
+    return 200, "OK"
+
+
 def permitted(plan, cookie):
     session = re.search(r"(?:^|;\s*)(nextsocial_session=[0-9a-f]{64})(?:;|$)", cookie)
     if not session:
         return False
+    if PORTRAIT:
+        if plan != f"workspaces/{WORKSPACE}/studio-ai/portrait":
+            return False
+        conn = http.client.HTTPConnection("127.0.0.1", 44006, timeout=6)
+        try:
+            conn.request("GET", "/api/v1/workspaces/" + WORKSPACE, headers={"Cookie": session[1]})
+            response = conn.getresponse()
+            if response.status != 200:
+                return False
+            view = json.loads(response.read())
+            return view["id"] == WORKSPACE and view["role"] == "OWNER"
+        except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError):
+            return False
+        finally:
+            conn.close()
     context = ssl.create_default_context(cafile="localhost.crt")
     conn = http.client.HTTPSConnection("localhost", 44409, context=context, timeout=6)
     try:
@@ -190,7 +267,7 @@ def execute(data, frame, owner=None):
             result = batch.run((owner, data["plan"], data["batch"], mode), payload)
         else:
             batch.close()
-            result = subprocess.run([sys.executable, "-I", "-X", "utf8", "generate.py"],
+            result = subprocess.run([sys.executable, "-I", "-X", "utf8", "portrait-generate.py" if PORTRAIT else "generate.py"],
                 input=json.dumps(payload).encode(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 timeout=540 if video else 270)
     except OSError:
@@ -233,6 +310,10 @@ def execute(data, frame, owner=None):
         return 422, "FILE"
     if done:
         done.touch(exist_ok=False)
+    if PORTRAIT and data.get("sheet") and frame:
+        key = hashlib.sha256(frame).hexdigest()
+        (folder / "sheet-owner").write_text(WORKSPACE + "/" + key, "ascii")
+        remember_sheet(key, data["id"], True)
     return 200, media
 
 
@@ -242,7 +323,7 @@ class Local(BaseHTTPRequestHandler):
 
     def valid(self):
         return (self.headers.get("Origin") == ORIGIN
-                and self.headers.get("Host") == "localhost:44410"
+                and self.headers.get("Host") == ("127.0.0.1:44413" if PORTRAIT else "localhost:44410")
                 and self.path == ENDPOINT)
 
     def reply(self, status, data=""):
@@ -276,12 +357,23 @@ class Local(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if data == {"check": True}:
                 return self.reply(200, "gflow-2")
-            if isinstance(data, dict) and data.keys() == {"plan", "closeVideo"}:
+            if not PORTRAIT and isinstance(data, dict) and data.keys() == {"plan", "closeVideo"}:
                 owner = hashlib.sha256(self.headers.get("Cookie", "").encode()).digest()
                 with BUSY:
                     if batch.key and batch.key[:3] == (owner, data["plan"], data["closeVideo"]) and batch.key[3] in ("video", "omni"):
                         batch.close()
                 return self.reply(204)
+            if PORTRAIT and isinstance(data, dict) and "action" in data:
+                if not permitted(data["plan"], self.headers.get("Cookie", "")):
+                    return self.reply(403)
+                if not BUSY.acquire(blocking=False):
+                    return self.reply(409, "BUSY")
+                try:
+                    return self.reply(*sheet_action(data))
+                except OSError:
+                    return self.reply(500, "FILE")
+                finally:
+                    BUSY.release()
             frame = validate(data)
         except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
             return self.reply(400)
@@ -308,6 +400,11 @@ class Local(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if Path.cwd() != Path(__file__).resolve().parent:
         raise SystemExit("Run in private directory")
+    if PORTRAIT:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{3,80}", WORKSPACE):
+            raise SystemExit("Invalid workspace")
+        ThreadingHTTPServer(("127.0.0.1", 44413), Local).serve_forever()
+        raise SystemExit()
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain("localhost.crt", "localhost.key")
     server = ThreadingHTTPServer(("127.0.0.1", 44410), Local)

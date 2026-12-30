@@ -24,6 +24,60 @@ def job():
 
 
 class Trial(unittest.TestCase):
+    @patch.object(service, "PORTRAIT", True)
+    @patch.object(service, "WORKSPACE", "demo")
+    def test_portrait_only(self):
+        data = dict(job(), plan="workspaces/demo/studio-ai/portrait")
+        self.assertIsNone(service.validate(data))
+        for change in (dict(kind="video"), dict(slot=1), dict(limit=1), dict(plan="workspaces/other/studio-ai/portrait"),
+                       dict(batch=str(uuid.uuid4()), last=True), dict(reference="abc")):
+            with self.assertRaises(ValueError):
+                service.validate({**data, **change})
+        self.assertFalse(service.permitted(data["plan"], ""))
+        with patch.object(service.http.client, "HTTPConnection") as connection:
+            response = connection.return_value.getresponse.return_value
+            response.status = 200
+            for role in ("MEMBER", "OWNER"):
+                response.read.return_value = json.dumps(dict(id="demo", role=role)).encode()
+                self.assertEqual(service.permitted(data["plan"], "nextsocial_session="+"a"*64), role == "OWNER")
+
+
+    @patch.object(service, "PORTRAIT", True)
+    @patch.object(service, "WORKSPACE", "demo")
+    def test_sheet_scope(self):
+        raw = bytes.fromhex("ffd8ff00ffd9")
+        ref = base64.b64encode(raw).decode()
+        data = dict(job(), plan="workspaces/demo/studio-ai/portrait", reference=ref, sheet=True)
+        self.assertEqual(service.validate(data), raw)
+        for change in (dict(sheet=False), dict(sheet=1), dict(reference="xx"), dict(limit=5), dict(kind="video")):
+            with self.assertRaises(ValueError):
+                service.validate({**data, **change})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(service, "Path", lambda *p: Path(tmp, *p)):
+            folder = Path(tmp, "jobs", data["id"])
+            folder.mkdir(parents=True)
+            content = b"image sample bytes"
+            (folder / "image.png").write_bytes(content)
+            key = "a"*64
+            load = dict(plan=data["plan"], action="load", portrait=key)
+            approve = dict(load, action="approve", id=data["id"])
+            self.assertEqual(service.sheet_action(load)[0], 404)
+            self.assertEqual(service.sheet_action(approve)[0], 404)
+            (folder / "sheet-owner").write_text("demo/"+key, "ascii")
+            self.assertEqual(service.sheet_action(dict(approve, portrait="b"*64))[0], 404)
+            self.assertEqual(service.sheet_action(approve)[0], 409)
+            service.remember_sheet(key, data["id"], True)
+            self.assertEqual(service.sheet_action(dict(load, action="pending")), (200, data["id"]))
+            self.assertEqual(service.sheet_action(dict(approve, action="review")), (200, content))
+            self.assertEqual(service.sheet_action(dict(approve, action="discard"))[0], 200)
+            self.assertEqual(service.sheet_action(load)[0], 404)
+            service.remember_sheet(key, data["id"], True)
+            self.assertEqual(service.sheet_action(approve)[0], 200)
+            self.assertEqual(service.sheet_action(dict(load, action="pending"))[0], 404)
+            self.assertEqual(service.sheet_action(load), (200, content))
+            with patch.object(service, "WORKSPACE", "other"):
+                self.assertEqual(service.sheet_action(approve)[0], 404)
+                self.assertEqual(service.sheet_action(load)[0], 404)
+
     def test_character_consent(self):
         raw = bytes.fromhex("ffd8ff00ffd9")
         data = dict(job(), kind="character", prompt="Tép", confirmed=True,

@@ -26,9 +26,13 @@ export function CliSettings({ workspaceId }: { workspaceId: string }) {
 			setBusy(true);
 			say("");
 			try {
-				if (location.origin !== "https://localhost:44409") throw Error();
+				const tep = location.origin === "http://127.0.0.1:33006";
+				if (!tep && location.origin !== "https://localhost:44409")
+					throw Error();
 				const response = await fetch(
-					"https://localhost:44411/api/v1/cli/" + workspaceId,
+					(tep ? "http://127.0.0.1:44412" : "https://localhost:44411") +
+						"/api/v1/cli/" +
+						workspaceId,
 					{
 						method: "POST",
 						redirect: "error",
@@ -74,7 +78,9 @@ export function CliSettings({ workspaceId }: { workspaceId: string }) {
 				if (!abort?.aborted) {
 					setRows([]);
 					say(
-						"Chưa kết nối CLI local. Mở Studio ở https://localhost:44409 và chạy scripts/start-cli.ps1 trên máy chủ.",
+						location.origin === "http://127.0.0.1:33006"
+							? "Chưa kết nối CLI. Chạy scripts/start-tep-cli.ps1 trên máy Studio."
+							: "Chưa kết nối CLI local. Mở Studio ở https://localhost:44409 và chạy scripts/start-cli.ps1 trên máy chủ.",
 					);
 				}
 			} finally {

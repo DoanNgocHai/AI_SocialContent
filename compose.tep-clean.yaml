@@ -1,0 +1,8 @@
+services:
+  api:
+    image: ns-tep-runtime:clean
+    env_file: !reset []
+  web:
+    image: ns-tep-runtime:clean
+  worker:
+    image: ns-tep-worker:clean

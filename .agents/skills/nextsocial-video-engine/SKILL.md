@@ -1,6 +1,6 @@
 ---
 name: nextsocial-video-engine
-description: Dùng trong NextSocial AI khi cần dựng video, storyboard hoặc phụ đề.
+description: Dùng trong NextSocial AI khi cần thiết kế nhân vật 2D, tạo bảng góc nhìn và biểu cảm, kiểm tra rig và chuyển động, dựng video, storyboard hoặc phụ đề.
 ---
 
 # nextsocial-video-engine
@@ -11,6 +11,17 @@ description: Dùng trong NextSocial AI khi cần dựng video, storyboard hoặc
 2. Triển khai thay đổi nhỏ nhất đáp ứng tiêu chí của việc đang làm. Dùng dữ liệu thử cô lập.
 3. Chạy FFmpeg với mảng đối số, kiểm tra ffprobe, sửa một cảnh và so sánh hash.
 4. Cập nhật PROGRESS.md và HANDOFF.md của vai trò hiện tại trong team/ với lệnh, kết quả và rủi ro chưa kiểm tra.
+
+## Thiết kế hoặc sửa nhân vật 2D
+
+Với ảnh, bảng mẫu hoặc vòng thử chuyển động, dùng quy trình này riêng. Quy tắc sáu cảnh chỉ áp dụng cho kịch bản Studio.
+
+1. Xác định đang tạo mới hay sửa nhân vật đã duyệt. Ghi nhận hình dáng, tỷ lệ, cấu tạo cơ thể, màu, dấu hiệu riêng, trang phục, bên đeo phụ kiện theo cơ thể và các điểm được phép đổi. Với nhân vật mới, bỏ đặc điểm của mẫu trước. Khi sửa, dùng ảnh gốc đã chọn, giữ các chi tiết ngoài yêu cầu.
+2. Dùng [mẫu chung của Studio](../../../apps/web/features/studio/sequence/character-skill.ts). Ảnh dọc 9:16, toàn thân góc 3/4, nền đơn giản, khoảng trống quanh dáng, điểm tựa tự nhiên, chi tách rõ, mặt thoáng, mắt cùng hướng. Chỉ yêu cầu bộ phận phù hợp với mô tả. Các phương án thay sắc thái, giữ cấu tạo. Tôn trọng giới hạn prompt, quyền gửi ảnh và FREE_ONLY. Không tự tạo thêm lượt.
+3. Duyệt ảnh gốc trước khi tạo bảng 2 cột × 3 hàng. Đối chiếu chính diện, 3/4, nghiêng và ba biểu cảm với ảnh gốc. So chiều cao, trục mắt, hướng nhìn, miệng, chi thừa hoặc dính, phụ kiện bị đảo bên, mép bị cắt. Nếu sai, ghi rõ ô và lỗi, giữ bản đã duyệt, sửa đúng bước gây lỗi.
+4. Với chuyển động, chọn bộ khớp theo cấu tạo. Với bảng đã duyệt có ô đầu chính diện, nền trơn, cổ rõ và hai tay tách thân, thử [tách lớp tại máy](../../../apps/web/features/studio/sequence/front-model.ts). Đối chiếu tám khớp thân và hai tâm mắt, kiểm tra mép cắt ở tư thế gốc, nghiêng và giơ tay trước khi lưu. Giữ bộ vẽ riêng cho mẫu có lớp đã hiệu chỉnh. [Bộ chuyển động hai chân](../../../apps/web/features/studio/sequence/biped-motion.ts) dùng tám khớp và đuôi tùy chọn. Đặt lại điểm xoay, tỷ lệ dịch chuyển và lớp vẽ theo từng mẫu. Không gán hình, tọa độ hay mã duyệt của nhân vật khác. Với cấu tạo khác, giữ ảnh và bảng đã duyệt đến khi có bộ khớp phù hợp.
+5. Kiểm tra ở tư thế nghỉ, lấy đà, biên độ lớn nhất, thu về và nối vòng. Với động tác chào, ánh mắt dẫn trước, vai dẫn khuỷu rồi cổ tay, cánh tay liền nét. Mí che đồng tử khi chớp mắt. Giữ chân trụ khi thân chuyển trọng tâm. Phụ kiện mềm theo sau chuyển động chính. Tránh quay cả người như tấm bìa.
+6. Chạy pnpm test:tep khi sửa mẫu hoặc rig. Kiểm tra cả video ở tốc độ thật và từng khung. Ghi riêng kết quả tự động, hình ảnh đã xem và phần chờ người dùng duyệt. Bổ sung trường hợp hồi quy cho lỗi mới vào [kiểm thử nhân vật](../../../tests/backend/character-skill.test.mjs), [kiểm thử hai nhân vật](../../../tests/integration/biped.mjs) hoặc [kiểm thử Canvas](../../../tests/integration/muop-rig.mjs).
 
 ## Viết kịch bản và thiết kế cảnh cho Studio
 

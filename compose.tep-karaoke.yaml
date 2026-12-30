@@ -1,0 +1,12 @@
+services:
+  worker:
+    image: ns-tep-worker:karaoke
+    build:
+      target: karaoke
+    volumes:
+      - type: bind
+        source: ./.local/models/whisper-small
+        target: /models/whisper-small
+        read_only: true
+        bind:
+          create_host_path: false
