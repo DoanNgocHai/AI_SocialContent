@@ -1,0 +1,118 @@
+{
+	"observe": [
+		{
+			"scene": "Khoảng trời giữa hai mái nhà",
+			"narration": "Giữa hai mái ngói kia, bạn thấy cả một khoảng trời xanh.",
+			"visual": "Documentary wide view up a narrow Vietnamese lane, two weathered terracotta roofs framing a wedge of clear blue sky, green almond leaves at left, midday sun out of frame.",
+			"motion": "Tilt slowly from the roof tiles to the blue gap."
+		},
+		{
+			"scene": "Khoảng trời giữa hai mái nhà",
+			"narration": "Nhưng không khí ngay trước mắt lại trong suốt. Vậy màu xanh ấy đến từ đâu?",
+			"visual": "Close foreground of a single green almond leaf, crisp terracotta roof edges across the lane through clear air, a deep blue sky beyond.",
+			"motion": "Rack focus from the leaf to the distant roof edge."
+		}
+	],
+	"explain": [
+		{
+			"scene": "Ánh sáng mang nhiều màu",
+			"narration": "Màu xanh ấy đến từ ánh sáng Mặt Trời bị các phân tử không khí đổi hướng.",
+			"visual": "Daytime oblique aerial view of a small terracotta-roof town beneath an expansive clear blue sky, sun outside frame, natural colors.",
+			"motion": "Rise above the last ridge of roof tiles toward the air above."
+		},
+		{
+			"scene": "Ánh sáng mang nhiều màu",
+			"narration": "Ánh nắng trông gần như trắng, nhưng thực ra chứa nhiều màu khác nhau.",
+			"visual": "Scientific illustration on charcoal background, soft white light entering a transparent triangular prism from the left, a short visible spectrum emerging at right.",
+			"motion": "Follow the fan of colors outward from the prism."
+		},
+		{
+			"scene": "Các phân tử đổi hướng ánh sáng",
+			"narration": "Trong khí quyển, ánh sáng gặp vô số phân tử nhỏ như nitơ và oxy.",
+			"visual": "Conceptual scientific cutaway, sunlight entering a thin atmospheric shell over a curved Earth, tiny inset of sparsely spaced diatomic molecules, no labels.",
+			"motion": "Push into the molecular view until it fills the frame."
+		},
+		{
+			"scene": "Các phân tử đổi hướng ánh sáng",
+			"narration": "Chúng làm một phần ánh sáng tỏa ra nhiều hướng. Đó là sự tán xạ.",
+			"visual": "Simplified science animation keyframe, a white beam crossing sparse pairs of small spheres on navy, faint scattered light in many directions, most light continuing forward.",
+			"motion": "Reveal a faint sideways pulse of light while the main beam continues across."
+		},
+		{
+			"scene": "Vì sao ánh xanh nổi bật?",
+			"narration": "Ánh sáng xanh lam có bước sóng ngắn hơn ánh sáng đỏ.",
+			"visual": "Clean scientific illustration, equal horizontal spans of a blue wave above a red wave on navy, more cycles along the blue wave, no symbols.",
+			"motion": "Track slowly along both waves over the same distance."
+		},
+		{
+			"scene": "Vì sao ánh xanh nổi bật?",
+			"narration": "Với các phân tử khí nhỏ như thế, ánh xanh bị tán xạ mạnh hơn ánh đỏ.",
+			"visual": "Simplified molecular illustration on navy, parallel blue and red incident beams passing through a sparse gas, strong blue side glow and weaker red side glow, both beams continue.",
+			"motion": "Pan sideways toward the stronger blue glow."
+		},
+		{
+			"scene": "Từ bầu trời tới mắt",
+			"narration": "Khi bạn nhìn lên khoảng trời xa Mặt Trời, ánh sáng đổi hướng ấy đi vào mắt bạn.",
+			"visual": "Side view scientific illustration, sunlight enters from the left above two red roofs, scattered blue light travels downward to an observer in the shaded lane, sun offscreen.",
+			"motion": "Trace one blue light path down to the observer."
+		},
+		{
+			"scene": "Từ bầu trời tới mắt",
+			"narration": "Còn tím thì sao? Bước sóng của nó thậm chí còn ngắn hơn xanh lam.",
+			"visual": "Magnified scientific comparison, a short violet wave and a slightly longer blue wave aligned at the left edge on a dark field.",
+			"motion": "Glide right along the two wave patterns."
+		},
+		{
+			"scene": "Từ bầu trời tới mắt",
+			"narration": "Ánh tím cũng tán xạ mạnh, nhưng mắt ta nhạy với ánh xanh lam hơn ánh tím.",
+			"visual": "Minimal scientific side view of an eye receiving a mixture of soft violet and blue light from above, neutral backdrop, no lettering.",
+			"motion": "Follow the mixed light into the pupil."
+		},
+		{
+			"scene": "Từ bầu trời tới mắt",
+			"narration": "Vì thế, hỗn hợp ánh sáng từ khoảng trời ấy cho ta cảm giác xanh lam.",
+			"visual": "Photographic close view of a blue sky reflected in an observer’s eye, a narrow terracotta roof silhouette along the lower reflection, shaded face.",
+			"motion": "Hold as the reflected green leaves shift slightly."
+		}
+	],
+	"apply": [
+		{
+			"scene": "Cũng con ngõ ấy lúc chiều tà",
+			"narration": "Đến chiều, vẫn con ngõ ấy, sao phía chân trời lại chuyển sang màu cam?",
+			"visual": "Documentary view down the same Vietnamese lane between terracotta roofs, green almond tree left, warm orange horizon beneath blue overhead sky, sun hidden by roofs.",
+			"motion": "Tilt down from the high blue sky toward the orange horizon."
+		},
+		{
+			"scene": "Cũng con ngõ ấy lúc chiều tà",
+			"narration": "Khi Mặt Trời ở thấp, ánh nắng phải đi qua một quãng không khí dài hơn.",
+			"visual": "Scientific side view of Earth with a thin air layer, a long low grazing sunlight path and a short steep path reaching the same point, no text.",
+			"motion": "Follow the long grazing path through the curved air layer."
+		},
+		{
+			"scene": "Điều thay đổi trên đường đi",
+			"narration": "Dọc đường, nhiều ánh xanh bị tán xạ ra khỏi chùm sáng trực tiếp.",
+			"visual": "Scientific side view of low sunlight in a curved atmosphere, blue light spreading sideways along the path, warmer beam continuing forward.",
+			"motion": "Track the beam as its blue component gradually weakens."
+		},
+		{
+			"scene": "Điều thay đổi trên đường đi",
+			"narration": "Ánh sáng còn truyền thẳng tới ta vì thế thường giàu sắc đỏ và cam hơn.",
+			"visual": "Close view of sunlit terracotta tiles and the green almond leaves softly warmed by evening light, clear orange strip on the horizon.",
+			"motion": "Shift focus from the warm tile edge to the orange horizon."
+		}
+	],
+	"answer": [
+		{
+			"scene": "Nhìn lại khoảng trời",
+			"narration": "Thử nhìn từ phía chân trời lên cao. Có lúc bạn sẽ thấy cả hai màu cùng lúc.",
+			"visual": "Tall documentary composition from the shaded lane, orange near the horizon fading into blue overhead, two terracotta roofs and green leaves framing the view.",
+			"motion": "Tilt gently upward through the color gradient."
+		},
+		{
+			"scene": "Nhìn lại khoảng trời",
+			"narration": "Bầu trời ban ngày trông xanh vì không khí tán xạ ánh xanh mạnh hơn ánh đỏ, đưa ánh xanh tới mắt ta từ khắp bầu trời.",
+			"visual": "Return to the opening midday view between two terracotta roofs, clear blue overhead, the same green almond leaves at left and sun outside frame.",
+			"motion": "Settle on the open blue sky as one leaf moves in the breeze."
+		}
+	]
+}

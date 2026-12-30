@@ -1,0 +1,115 @@
+{
+  "revision": 0,
+  "board": {
+    "topic": "Hiệu ứng Mandela",
+    "audience": "",
+    "goal": "",
+    "style": "",
+    "choice": "",
+    "ideas": [],
+    "skills": {
+      "source": {
+        "skillId": "10289cc0-19a0-4649-a9d6-dbadd94a0805",
+        "revision": 1
+      },
+      "ideas": {
+        "model": "qwen3-1.7b",
+        "instruction": "Kể bằng ví dụ cụ thể."
+      },
+      "story": {
+        "model": "qwen3-1.7b",
+        "instruction": "Kể bằng ví dụ cụ thể."
+      },
+      "shot": {
+        "model": "qwen3-1.7b",
+        "instruction": "Kể bằng ví dụ cụ thể."
+      },
+      "production": {
+        "cast": "Đầu bếp áo trắng",
+        "setting": "Bếp gia đình",
+        "camera": "Cận tay",
+        "motion": "Giữ máy tĩnh",
+        "delivery": "Rõ ràng",
+        "pace": 6,
+        "voiceId": "testVoice"
+      }
+    },
+    "shots": [
+      {
+        "id": "fd78d350-eeed-4333-854a-07455bd35916",
+        "purpose": "Mở bằng phép thử",
+        "narration": "Bạn vừa thấy chiếc vali màu gì?",
+        "visual": "Overhead view of a yellow suitcase on a blue tiled floor in soft daylight",
+        "motion": "Slow pull back as a hand covers the suitcase",
+        "transition": "Cắt khi che kín",
+        "seconds": 10,
+        "locked": false,
+        "approved": false,
+        "evidence": "",
+        "verify": false,
+        "images": [],
+        "crop": 50
+      }
+    ],
+    "mustCover": "Câu hỏi mở",
+    "coverage": [
+      {
+        "point": "Câu hỏi mở",
+        "id": "fd78d350-eeed-4333-854a-07455bd35916",
+        "quote": "Bạn vừa thấy chiếc vali màu gì?"
+      }
+    ],
+    "sequence": {
+      "source": "Tôi mở album. Cả hai cùng nhìn.",
+      "pace": 4,
+      "shots": [
+        {
+          "id": "fa0bca38-3587-4cf2-93a8-22ff43b6d910",
+          "chapter": "Chiếc vali",
+          "scene": "Album cũ",
+          "narration": "Tôi mở album.",
+          "visual": "A hand lifts the brown cover.",
+          "motion": "Slow push in",
+          "durationMs": 2000,
+          "image": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "approved": false,
+            "clipDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "voiceDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "location": "Phòng đọc sách"
+        },
+        {
+          "id": "fa0bca38-3587-4cf2-93a8-22ff43b6d911",
+          "chapter": "Chiếc vali",
+          "scene": "Album cũ",
+          "narration": "Cả hai cùng nhìn.",
+          "visual": "Two sisters look at the open brown album.",
+          "motion": "Slow push in",
+          "durationMs": 2500
+        }
+      ],
+      "series": {
+        "name": "Góc ký ức",
+        "cast": "Mai, kính tròn",
+        "setting": "Phòng đọc sách",
+        "look": "Tông ấm",
+        "characters": [
+          {
+            "id": "eba32b02-b374-4a29-8ccc-a808b8ec1d39",
+            "name": "Mai",
+            "appearance": "kính tròn",
+            "wardrobe": "áo sơ mi trắng"
+          }
+        ]
+      },
+      "route": {
+        "packId": "auto@1",
+        "formatId": "shots@1",
+        "domain": "general",
+        "narrative": "adaptive",
+        "revision": 1
+      }
+    }
+  }
+}

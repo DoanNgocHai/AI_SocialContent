@@ -1,0 +1,43 @@
+services:
+  api:
+    env_file:
+      - path: ./.local/ai/vault.env
+        required: false
+    environment:
+      STUDIO_API_ENABLED: "true"
+      STUDIO_AI_LIMIT: "${STUDIO_AI_LIMIT:-60}"
+
+  studio-text:
+    profiles: ["legacy-local"]
+    image: ghcr.io/ggml-org/llama.cpp@sha256:997afcc08f53e946733e60c3677171103c47cd0d588b68375f30eca3978a5647
+    command: ["-m", "/models/Qwen3-1.7B-Q8_0.gguf", "--alias", "qwen3-1.7b", "--host", "0.0.0.0", "--port", "8080", "-t", "4", "-c", "4096", "-np", "1", "--reasoning", "off", "--no-webui", "--log-disable"]
+    volumes: ["./.local/ai/models:/models:ro"]
+    networks: [inference]
+    mem_limit: 4g
+    restart: unless-stopped
+  studio-small:
+    profiles: ["legacy-local"]
+    image: ghcr.io/ggml-org/llama.cpp@sha256:997afcc08f53e946733e60c3677171103c47cd0d588b68375f30eca3978a5647
+    command: ["-m", "/models/Qwen3-0.6B-Q8_0.gguf", "--alias", "qwen3-0.6b", "--host", "0.0.0.0", "--port", "8080", "-t", "4", "-c", "4096", "-np", "1", "--reasoning", "off", "--no-webui", "--log-disable"]
+    volumes: ["./.local/ai/models:/models:ro"]
+    networks: [inference]
+    mem_limit: 1500m
+    restart: unless-stopped
+  studio-media:
+    profiles: ["legacy-local"]
+    image: nextsocial-media:local
+    build: ./infra/ai
+    environment:
+      OPENVINO_TELEMETRY_DISABLED: "1"
+    volumes: ["./.local/ai/models:/models:ro"]
+    networks: [inference]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; socket.create_connection(('127.0.0.1',8080), 3).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 18
+    mem_limit: 5g
+    restart: unless-stopped
+networks:
+  inference:
+    internal: true

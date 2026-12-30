@@ -1,0 +1,18 @@
+{
+  "scope": "WORKSPACE",
+  "videos": [
+    {
+      "itemId": "e8eec889-b31c-48a7-a4ec-ff0f6c8f5604",
+      "version": 1,
+      "title": "Bếp Việt",
+      "bytes": 25608,
+      "channels": [
+        {
+          "slotId": "84d858e8-427e-444a-8ca1-38b77e31bb87",
+          "channelId": "channel-1",
+          "name": "Bếp nhà"
+        }
+      ]
+    }
+  ]
+}

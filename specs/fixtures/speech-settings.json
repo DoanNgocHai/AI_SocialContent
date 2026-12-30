@@ -1,0 +1,14 @@
+{
+  "saved": true,
+  "ready": true,
+  "revision": 2,
+  "voiceId": "test_voice",
+  "model": "eleven_flash_v2_5",
+  "remaining": 9000,
+  "voices": [
+    {
+      "id": "test_voice",
+      "name": "An"
+    }
+  ]
+}

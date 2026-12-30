@@ -1,3 +1,5 @@
+> Historical team process. See [current project workflow](../AGENTS.md) and [handoff](../docs/project/HANDOFF.md).
+
 # Quy trình hai Dev + AI Tech Lead
 - Một Monorepo, một remote, một bộ hợp đồng. Dev1 và Dev2 dùng clone hoặc git worktree riêng. Không chia thành hai bản code ZIP khác nhau.
 - Vai trò Tech Lead là một phiên Codex điều phối; một trong hai Dev hoặc chủ dự án là người duyệt có trách nhiệm. Không giả định AI có quyền merge. Không để cùng một người tự duyệt PR thay đổi contract/bảo mật; nếu không có reviewer thực thì chờ.

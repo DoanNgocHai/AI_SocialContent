@@ -1,0 +1,3 @@
+ALTER TABLE "PlannedItem"
+  ADD COLUMN "studioDeletedAt" TIMESTAMP(3),
+  ADD COLUMN "studioRevision" INTEGER NOT NULL DEFAULT 0;

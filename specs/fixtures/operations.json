@@ -1,0 +1,51 @@
+{
+  "AccessChange": {
+    "action": "grant",
+    "membershipId": "member-01",
+    "channelId": "channel-01"
+  },
+  "AcceptInvitation": {"email":"member@example.test","password":"example-only","code":"0000000000000000000000000000000000000000000000000000000000000000"},
+  "AccessResult": {"affected":1},
+  "SocialSelection":{"id":"channel","selection":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "SocialAccounts":{"enabled":true,"available":[],"linked":[{"id":"channel","name":"Example"}],"selection":null},
+  "FacebookSelect": {"id":"222","selection":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "FacebookPages": {"enabled":false,"available":[],"linked":[],"selection":null},
+  "OperationsView": {
+    "oauth": [{"provider":"facebook","clientIdConfigured":false,"clientSecretConfigured":false,"redirect":"MISSING","scopes":["pages_show_list"]}],
+    "nextCursor": null,
+    "invitations": [{"id":"invite-01","role":"CREATOR","email":"member@example.test","expiresAt":"2026-12-26T08:00:00.000Z"}],
+    "members": [
+      {
+        "id": "member-01",
+        "email": "creator@example.test",
+        "role": "CREATOR",
+        "channelIds": [
+          "channel-01"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "id": "event-01",
+        "actor": "admin@example.test",
+        "action": "access.grant",
+        "resourceId": "member-01/channel-01",
+        "at": "2026-12-25T08:00:00.000Z"
+      }
+    ],
+    "channels": [
+      {
+        "id": "channel-01",
+        "name": "Kênh 1",
+        "platform": "facebook",
+        "status": "ACTIVE",
+        "connection": null,
+        "profile": null,
+        "missing": [
+          "channels:read",
+          "videos:publish"
+        ]
+      }
+    ]
+  }
+}

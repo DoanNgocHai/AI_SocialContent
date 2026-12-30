@@ -1,0 +1,16 @@
+{
+  "revision": 3,
+  "saved": false,
+  "ready": false,
+  "voiceId": null,
+  "model": "eleven_flash_v2_5",
+  "remaining": null,
+  "voices": [],
+  "vieNeu": {
+    "id": "ban-mai",
+    "name": "Ban Mai",
+    "region": "north",
+    "gender": "female",
+    "description": "Tin tức"
+  }
+}

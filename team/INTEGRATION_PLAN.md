@@ -1,3 +1,5 @@
+> Historical team process. See [current project workflow](../AGENTS.md) and [handoff](../docs/project/HANDOFF.md).
+
 # Checklist tích hợp từng Phase
 1. Review API contract OpenAPI + schema + fixture; khóa version, không thêm endpoint ngầm. Dev1 và Dev2 dùng same example IDs, timezone, error envelope.
 2. Dev1 dùng mock adapter qua cùng client interface; Dev2 mock external providers với cùng domain output. UI mock không đi vào nhánh real. Có test contract serialize/deserialize, negative case 401/403/409/422/429.

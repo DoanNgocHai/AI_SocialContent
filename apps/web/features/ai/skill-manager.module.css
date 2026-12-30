@@ -1,0 +1,100 @@
+.wrap {
+	max-width: 1120px;
+	margin: auto;
+	padding: clamp(12px, 3vw, 32px);
+	overflow-wrap: anywhere;
+}
+.layout {
+	display: grid;
+	grid-template-columns: minmax(180px, 26%) minmax(0, 1fr);
+	gap: 24px;
+	border: 0;
+	padding: 0;
+	margin: 20px 0;
+	min-width: 0;
+}
+.layout aside,
+.form,
+.pin,
+.form label {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+.layout aside,
+.form {
+	padding: 18px;
+	border-radius: 16px;
+	border: 1px solid #8185af44;
+	align-self: start;
+}
+.layout aside strong {
+	margin-top: 8px;
+}
+.layout aside button {
+	text-align: left;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	height: auto;
+}
+.layout button[aria-pressed="true"] {
+	background: #5145cd;
+	color: white;
+}
+.form textarea,
+.form select,
+.form input {
+	min-width: 0;
+	max-width: 100%;
+	padding: 10px;
+	border: 1px solid #8185af66;
+	border-radius: 8px;
+	font: inherit;
+	background: transparent;
+	color: inherit;
+}
+.form textarea {
+	resize: vertical;
+	line-height: 1.45;
+}
+.row {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.pin {
+	border-top: 1px solid #8185af44;
+	padding-top: 18px;
+}
+.form p {
+	margin: 0;
+}
+@media (max-width: 700px) {
+	.layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.layout aside {
+		max-height: 230px;
+		overflow: auto;
+	}
+}
+.rules {
+	padding: 14px;
+	border: 1px solid #8185af55;
+	border-radius: 12px;
+}
+.rules summary {
+	font-weight: 600;
+	cursor: pointer;
+}
+.rulesGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+	gap: 12px;
+	margin: 14px 0;
+}
+.rulesGrid textarea {
+	width: 100%;
+}

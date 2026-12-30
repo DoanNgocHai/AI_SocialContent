@@ -1,0 +1,14 @@
+[
+  {
+    "action": "trashProject",
+    "itemId": "de86a701-6322-451e-9329-ae1d0817b02a",
+    "version": 1,
+    "studioRevision": 0
+  },
+  {
+    "action": "restoreProject",
+    "itemId": "de86a701-6322-451e-9329-ae1d0817b02a",
+    "version": 1,
+    "studioRevision": 1
+  }
+]

@@ -1,3 +1,5 @@
+> Historical team process. See [current project workflow](../AGENTS.md) and [handoff](../docs/project/HANDOFF.md).
+
 # Quyền sở hữu
 | Phạm vi | Chủ sở hữu | Review |
 |---|---|---|

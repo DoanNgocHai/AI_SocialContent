@@ -1,0 +1,118 @@
+{
+  "context": {
+    "workspaceId": "fixture",
+    "itemId": "19fa3bd5-b9cc-48c4-a482-c991e0e995ff",
+    "runId": "640837e3-64ca-41c7-80d4-f51c88246069",
+    "revision": 1,
+    "packId": "knowledge@1",
+    "researcher": "analyst",
+    "topic": "Xe B rời bến sau nhưng đến trước xe A. Có đủ căn cứ nói xe B chạy nhanh hơn không?",
+    "audience": "Người đi xe buýt",
+    "goal": "Phân biệt thời gian hành trình với tốc độ khi xe đang chạy."
+  },
+  "library": [
+    {
+      "id": "station",
+      "origin": "dispatch",
+      "url": "https://example.test/station",
+      "retrievedAt": "2026-12-29T00:00:00Z",
+      "publishedOn": "2026-12-28",
+      "kind": "DOCUMENT",
+      "passages": [
+        {
+          "id": "p1",
+          "locator": "Dòng 1",
+          "text": "Xe A đi 08:00 đến 08:45. Xe B đi 08:05 đến 08:40. Bảng chỉ ghi giờ rời và đến."
+        }
+      ]
+    },
+    {
+      "id": "observer",
+      "origin": "field",
+      "url": "https://example.test/observer",
+      "retrievedAt": "2026-12-29T00:00:00Z",
+      "publishedOn": "2026-12-28",
+      "kind": "DOCUMENT",
+      "passages": [
+        {
+          "id": "p1",
+          "locator": "Dòng 1",
+          "text": "Quan sát tại bến cuối. Xe B đến lúc 08:40, trước xe A năm phút."
+        }
+      ]
+    },
+    {
+      "id": "reprint",
+      "origin": "dispatch",
+      "url": "https://example.test/reprint",
+      "retrievedAt": "2026-12-29T00:00:00Z",
+      "publishedOn": "2026-12-28",
+      "kind": "DOCUMENT",
+      "passages": [
+        {
+          "id": "p1",
+          "locator": "Dòng 1",
+          "text": "Theo sổ điều độ, xe B tới trước xe A 5 phút."
+        }
+      ]
+    }
+  ],
+  "proposal": {
+    "assumptions": [
+      "Hai đồng hồ cùng múi giờ và cùng ngày."
+    ],
+    "misconception": "Xe tới trước luôn chạy nhanh hơn khi đang di chuyển.",
+    "questions": [
+      {
+        "id": "speed",
+        "question": "Có suy ra tốc độ khi xe chạy không?",
+        "criterion": "Nêu rõ dữ liệu còn thiếu."
+      },
+      {
+        "id": "arrival",
+        "question": "Xe nào đến trước?",
+        "criterion": "Đối chiếu giờ tới của hai xe."
+      }
+    ],
+    "claims": [
+      {
+        "id": "times",
+        "statement": "Xe B đến trước xe A năm phút.",
+        "scope": "Hai chuyến giả định",
+        "answers": [
+          "arrival"
+        ],
+        "disputed": false,
+        "support": [
+          {
+            "document": "station",
+            "passage": "p1"
+          },
+          {
+            "document": "observer",
+            "passage": "p1"
+          }
+        ],
+        "counter": [],
+        "limits": "Chỉ xét hai chuyến này."
+      },
+      {
+        "id": "limits",
+        "statement": "Bảng giờ chưa cho biết tốc độ khi xe chạy.",
+        "scope": "Bảng giờ hai bến",
+        "answers": [
+          "speed"
+        ],
+        "disputed": false,
+        "support": [
+          {
+            "document": "station",
+            "passage": "p1"
+          }
+        ],
+        "counter": [],
+        "limits": "Thiếu quãng đường và thời gian dừng."
+      }
+    ]
+  }
+}

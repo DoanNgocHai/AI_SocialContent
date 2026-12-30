@@ -1,0 +1,96 @@
+{
+  "online": true,
+  "state": "DRAFT",
+  "round": 0,
+  "draft": {
+    "output": {
+      "mode": "topic",
+      "shots": [
+        {
+          "chapter": "Bầu trời",
+          "scene": "Sân thượng",
+          "narration": "Trên sân thượng Mai nhẹ nhàng nâng chiếc bát kim loại lên trước mặt, rồi cô nhìn thấy cả một khoảng trời xanh trong mặt nước.",
+          "visual": "Mai raises a steel bowl on the rooftop",
+          "motion": "Slow push in"
+        },
+        {
+          "chapter": "Bầu trời",
+          "scene": "Sân thượng",
+          "narration": "Một đám mây trôi ngang mặt bát.",
+          "visual": "A reflection of a cloud",
+          "motion": "Slow push in"
+        },
+        {
+          "chapter": "Bầu trời",
+          "scene": "Mái hiên",
+          "narration": "Dưới hiên, Linh nhìn ra xa.",
+          "visual": "Linh under a shaded awning",
+          "motion": "Slow push in"
+        },
+        {
+          "chapter": "Bầu trời",
+          "scene": "Mái hiên",
+          "narration": "Bầu trời nhạt màu dần về phía đường chân trời.",
+          "visual": "A pale patch of sky",
+          "motion": "Slow push in"
+        }
+      ]
+    },
+    "direction": {
+      "characters": [
+        {
+          "name": "Mai",
+          "appearance": "short black hair",
+          "wardrobe": "indigo shirt"
+        },
+        {
+          "name": "Linh",
+          "appearance": "round glasses",
+          "wardrobe": "cream cardigan"
+        }
+      ],
+      "setting": "Rooftop with terracotta tiles",
+      "look": "Natural daylight",
+      "lines": [
+        {
+          "line": 1,
+          "location": "Rooftop beside a green water tank",
+          "people": [
+            "Mai"
+          ],
+          "cuts": [
+            {
+              "startsWith": "rồi cô nhìn",
+              "visual": "Over Mai’s shoulder, sky reflected in a small steel bowl on the roof.",
+              "motion": "Rack focus to the reflected sky."
+            }
+          ]
+        },
+        {
+          "line": 2,
+          "location": "",
+          "people": [],
+          "cuts": []
+        },
+        {
+          "line": 3,
+          "location": "Under the awning",
+          "people": [
+            "Linh"
+          ],
+          "cuts": []
+        }
+      ]
+    },
+    "review": {
+      "reason": "NO_SUPPORT",
+      "focus": "Trên sân thượng Mai nhẹ nhàng nâng chiếc bát kim loại lên trước mặt, rồi cô nhìn thấy cả một khoảng trời xanh trong mặt nước."
+    }
+  },
+  "sources": [
+    {
+      "title": "Tài liệu minh họa",
+      "url": "https://vi.wikipedia.org/?curid=1"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "Workspace" ADD COLUMN "studioDefaults" JSONB, ADD COLUMN "studioVersion" INTEGER NOT NULL DEFAULT 0;

@@ -1,0 +1,5 @@
+services:
+  api:
+    command: ["node","--import","/eleven-mock.mjs","apps/api/dist/index.js"]
+    volumes:
+      - ./tests/integration/eleven-mock.mjs:/eleven-mock.mjs:ro

@@ -1,0 +1,15 @@
+{
+  "action": "create",
+  "id": "06a0e4e4-0108-43c5-a538-086cb5f8db88",
+  "start": "2035-04-01T11:30:00.000Z",
+  "channelIds": [
+    "channel-01"
+  ],
+  "name": "Bếp Việt",
+  "posts": [
+    {
+      "title": "Ngày 1",
+      "text": "Phở Hà Nội"
+    }
+  ]
+}

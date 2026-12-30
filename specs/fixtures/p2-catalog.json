@@ -1,0 +1,155 @@
+{
+  "brand": {
+    "id": "brand-01",
+    "name": "Bếp Việt"
+  },
+  "group": {
+    "id": "group-01",
+    "name": "Ẩm thực",
+    "channelIds": [
+      "channel-01",
+      "channel-02",
+      "channel-03"
+    ]
+  },
+  "connections": [
+    {
+      "id": "connection-01",
+      "name": "Tài khoản facebook",
+      "provider": "facebook",
+      "status": "CONNECTED",
+      "scopes": [
+        "channels:read",
+        "videos:publish"
+      ],
+      "mode": "simulation"
+    },
+    {
+      "id": "connection-02",
+      "name": "Tài khoản tiktok",
+      "provider": "tiktok",
+      "status": "EXPIRED",
+      "scopes": [],
+      "mode": "simulation"
+    },
+    {
+      "id": "connection-03",
+      "name": "Tài khoản youtube",
+      "provider": "youtube",
+      "status": "CONNECTED",
+      "scopes": [
+        "channels:read",
+        "videos:publish"
+      ],
+      "mode": "simulation"
+    }
+  ],
+  "channels": [
+    {
+      "id": "channel-01",
+      "name": "Kênh facebook",
+      "platform": "facebook",
+      "externalId": "mock-facebook-01",
+      "status": "ACTIVE",
+      "capabilities": {
+        "canSync": true,
+        "canPublishVideo": true
+      },
+      "groupIds": [
+        "group-01"
+      ],
+      "brandId": "brand-01",
+      "connectionId": "connection-01"
+    },
+    {
+      "id": "channel-02",
+      "name": "Kênh tiktok",
+      "platform": "tiktok",
+      "externalId": "mock-tiktok-01",
+      "status": "PAUSED",
+      "capabilities": {
+        "canSync": false,
+        "canPublishVideo": false
+      },
+      "groupIds": [
+        "group-01"
+      ],
+      "brandId": "brand-01",
+      "connectionId": "connection-02"
+    },
+    {
+      "id": "channel-03",
+      "name": "Kênh youtube",
+      "platform": "youtube",
+      "externalId": "mock-youtube-01",
+      "status": "ACTIVE",
+      "capabilities": {
+        "canSync": true,
+        "canPublishVideo": true
+      },
+      "groupIds": [
+        "group-01"
+      ],
+      "brandId": "brand-01",
+      "connectionId": "connection-03"
+    }
+  ],
+  "inputs": {
+    "brand": {
+      "name": "Bếp Việt"
+    },
+    "group": {
+      "name": "Ẩm thực",
+      "channelIds": [
+        "channel-01",
+        "channel-02",
+        "channel-03"
+      ]
+    },
+    "connection": {
+      "name": "Tài khoản Facebook",
+      "provider": "facebook"
+    },
+    "channel": {
+      "name": "Kênh Facebook",
+      "platform": "facebook",
+      "externalId": "mock-facebook-01",
+      "brandId": "brand-01",
+      "connectionId": "connection-01"
+    },
+    "channelUpdate": {
+      "status": "PAUSED",
+      "connectionId": null
+    }
+  },
+  "pagination": {
+    "nextCursor": "channel-03",
+    "empty": {
+      "items": [],
+      "nextCursor": null
+    }
+  },
+  "sync": {
+    "runId": "mock-sync-01"
+  },
+  "delivery": {
+    "id": "mock-delivery-01",
+    "channelId": "channel-01",
+    "slotId": "slot-01",
+    "scheduledAt": "2027-02-01T11:30:00Z",
+    "status": "UNKNOWN",
+    "mode": "simulation",
+    "externalId": null
+  },
+  "consent": [
+    {
+      "outcome": "success"
+    },
+    {
+      "outcome": "expired"
+    },
+    {
+      "outcome": "denied"
+    }
+  ]
+}

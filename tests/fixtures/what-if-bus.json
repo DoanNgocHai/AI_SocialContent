@@ -1,0 +1,41 @@
+{
+  "questionId": "speed",
+  "claimIds": [
+    "limits",
+    "times"
+  ],
+  "promise": "Có thể suy ra tốc độ lúc xe chạy từ giờ đến hay không?",
+  "payoff": "Nếu cùng xuất phát, xe B vẫn đến trước, nhưng ta chưa biết xe nào chạy nhanh hơn vì thiếu quãng đường và thời gian dừng.",
+  "scenario": {
+    "change": "Dời giờ đi của B từ 08:05 về 08:00.",
+    "heldFixed": "Giữ giờ đến của A và B lần lượt là 08:45 và 08:40.",
+    "reasoning": "Cùng giờ đi nên B có tổng thời gian hành trình ngắn hơn năm phút. Tổng này gồm cả thời gian dừng.",
+    "uncertainty": "Không có quãng đường và thời gian dừng của từng xe."
+  },
+  "takes": [
+    {
+      "angle": "PREDICT",
+      "opening": "Nếu hai xe cùng rời bến, bạn có dám cược chiếc về trước chạy nhanh hơn?",
+      "frame": "Vertical 9:16 tabletop model, two miniature buses side by side at a depot gate, a hand poised to release both.",
+      "clue": "Thử nhìn vào hai ô trống trong sổ hành trình."
+    },
+    {
+      "angle": "PARADOX",
+      "opening": "Nếu cùng xuất phát, liệu xe B có thể về trước năm phút dù chạy chậm hơn?",
+      "frame": "Vertical 9:16 miniature terminal, blue bus already parked, red bus just entering, shallow focus on a toy stopwatch.",
+      "clue": "Chiếc đồng hồ vẫn chạy khi xe đứng yên."
+    },
+    {
+      "angle": "CHOICE",
+      "opening": "Giả sử cả hai xe khởi hành cùng lúc. Bạn sẽ trao cúp tốc độ cho chiếc về trước chứ?",
+      "frame": "Vertical 9:16 overhead toy depot, a miniature trophy held between a blue and a red model bus.",
+      "clue": "Trước khi trao cúp, hãy xem đồng hồ đo điều gì."
+    },
+    {
+      "angle": "VISUAL",
+      "opening": "Giả sử hai xe cùng xuất phát. Xe A đang đứng yên, sao đồng hồ của nó vẫn chạy?",
+      "frame": "Vertical 9:16 macro of a ticking stopwatch beside a motionless toy bus with open doors at a miniature stop.",
+      "clue": "Đồng hồ tính cả những phút xe dừng đón khách."
+    }
+  ]
+}

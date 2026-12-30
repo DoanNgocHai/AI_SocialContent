@@ -16,3 +16,16 @@
 ## 25/12/2026 · Tiếp quản và đối chiếu P1-C
 
 Bản sửa Dev 2 `dacb676` đã có trên nhánh kiểm chứng `chore/lead/P1-integration-candidate` tại `aaf4c63`. Đối chiếu bốn nhận xét trong review `ac6b64d`. OpenAPI đã mô tả status/code, cookie và readiness theo từng kết quả. Fixture có dữ liệu phân trang và workspace. Kiểm tra hợp đồng đạt 25 phản hồi hợp lệ và từ chối 8 phản hồi sai. Ca phiên hết hạn đạt trên HTTP local. P1-01-FE tiếp tục WAITING_DEPENDENCY.
+## Thực hiện Phase 1 local ngày 25/12/2026
+
+| Ticket | Kết quả local |
+|---|---|
+| P1-01-FE | Build web, dashboard và điều hướng đến workspace. Tắt API hiển thị offline. |
+| P1-02-FE | Ready/degraded/offline theo HTTP và JSON, skeleton và retry qua router.refresh. Kiểm 6 tổ hợp phản hồi, trong đó có 503 từ proxy và payload mâu thuẫn. |
+| P1-03-FE | Login/logout, danh sách phân trang, chọn workspace, 401/403 và tải lại chi tiết. Khi chuyển workspace, hủy request và loại state chi tiết cũ. Chrome kiểm API thật, phản hồi cũ đến muộn và 403 mô phỏng. |
+| P1-04-FE | Sidebar, design tokens, hộp điều hướng Ctrl+K, Escape trả focus. Chrome đạt 6 tổ hợp 390/768/1440px × sáng/tối. |
+
+Lint, typecheck, test và build đạt. Đây là kết quả thực hiện local theo yêu cầu chủ dự án. Trạng thái chính thức theo merge được giữ riêng.
+## P2-01-FE · Kết quả local
+
+Đã có trang Quản lý kênh với danh mục kênh, thương hiệu, nhóm và tài khoản mô phỏng. Form tạo/sửa, xác nhận xóa, tìm trong danh sách đã tải, cursor và phản hồi lỗi API. Chrome tại 390 px đã chạy tạo bốn danh mục, liên kết, lọc, pause và xóa dữ liệu thử. Adapter consent mô phỏng là P2-02-FE.

@@ -50,3 +50,17 @@ API tạo requestId, trả X-Request-Id. Lỗi có code, message, requestId, ret
 - Chỉ trong cụm test cô lập, đặt COMPOSE_PROJECT_NAME bằng ns-p1-local hoặc ns-p1-ci, chạy `node scripts/check-restart.mjs`. Script chủ động ngắt Redis, PostgreSQL, API rồi restart cả cụm. Chạy lại pnpm test:e2e.
 - Kiểm Chrome tùy chọn với playwright-core 1.56.1 ở thư mục công cụ ngoài repo, đặt NODE_PATH tới node_modules của công cụ, chạy `node scripts/check-dashboard.mjs`. Không cần tải browser khi máy đã có Chrome.
 - Dừng bằng `docker compose -p ns-p1-local stop`. Giữ volume và .env. Không dùng down -v. Phục hồi DB bằng pg_dump -Fc và pg_restore --exit-on-error sang database mới, đối chiếu dữ liệu rồi mới cân nhắc đổi kết nối. Dừng worker trước khi đổi DB. Không tự đảo migration trên dữ liệu đang dùng.
+## Kiểm thử Phase 1 sau bàn giao ngày 25/12/2026
+
+Web có trang /dashboard và /workspaces. Trang workspace đăng nhập bằng session API, đọc danh sách phân trang và kiểm quyền khi mở chi tiết. Compose dùng API_BASE_URL của file môi trường làm PUBLIC_API_BASE_URL cho trình duyệt, còn web server gọi API qua tên service. Dùng cùng hostname cho web và API để trình duyệt gửi cookie đúng ngữ cảnh. Chỉ cấu hình origin API tin cậy. Phase 1 chưa có màn hình tự tạo tài khoản hoặc workspace.
+
+`node scripts/check-dashboard.mjs` cần Chrome và playwright-core qua NODE_PATH. Script tạo tài khoản và hai workspace tổng hợp trong DB thử rồi dọn đúng các bản ghi đó. Dùng DB local dành riêng cho kiểm thử. Với cụm riêng, truyền file môi trường qua `node --env-file=<file> scripts/check-dashboard.mjs`. Script ngắt dịch vụ nhận file môi trường ở đối số đầu, ví dụ `node scripts/check-restart.mjs .local/p1-takeover/.env` với COMPOSE_PROJECT_NAME là ns-p1-takeover.
+## Tạo tài khoản Owner local
+
+Sau khi đã build contracts và database, chạy lệnh dưới đây từ gốc NextSocial. Mặc định script dùng .env khi không truyền đường dẫn. Dùng file môi trường của đúng cụm web và PostgreSQL.
+
+```sh
+node scripts/create-local-owner.mjs .local/p1-takeover/.env
+```
+
+Script tạo `owner@nextsocial.test` và workspace `NextSocial Local`, lưu mật khẩu ngẫu nhiên trong `.local/owner-login.txt` và chỉ cho phép kết nối loopback. Git bỏ qua thư mục .local. Script từ chối chạy khi email hoặc file thông tin đăng nhập đã tồn tại để bảo toàn tài khoản và mật khẩu hiện có. Với database mới trong cùng thư mục, giữ thông tin đăng nhập cũ ở nơi riêng trước khi dùng lại script.

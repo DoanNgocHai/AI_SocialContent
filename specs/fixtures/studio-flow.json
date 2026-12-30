@@ -1,0 +1,59 @@
+{
+  "revision": 0,
+  "plan": {
+    "defaults": {
+      "script": "qwen3-1.7b",
+      "caption": "qwen3-0.6b",
+      "motion": "qwen3-0.6b",
+      "visual": "qwen3-1.7b",
+      "image": "LCM DreamShaper v7",
+      "voice": "Piper vais1000"
+    },
+    "overrides": [
+      {
+        "image": "manual"
+      },
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "motions": [
+      "Slow zoom",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "prompts": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "flow": {
+      "style": "mystery",
+      "continuity": "Blue coat, amber light",
+      "shots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "details": [
+        "A cracked watch face reflecting an empty station",
+        "Morning fog beneath the clock tower",
+        "A traveler checks the time beside a train",
+        "Two hands on the dial point in opposite directions",
+        "An old railway map unfolds on a bench",
+        "A train pulls away as the watch starts again"
+      ]
+    }
+  }
+}

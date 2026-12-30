@@ -1,0 +1,1 @@
+{"revision":0,"plan":{"defaults":{"script":"qwen3-1.7b","caption":"qwen3-0.6b","motion":"qwen3-0.6b","visual":"qwen3-1.7b","image":"LCM DreamShaper v7","voice":"Piper vais1000"},"overrides":[{"image":"manual"},{},{},{},{},{}],"motions":["Slow zoom","","","","",""],"prompts":["","","","","",""]}}

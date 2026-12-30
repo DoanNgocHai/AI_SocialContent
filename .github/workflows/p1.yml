@@ -25,6 +25,6 @@ jobs:
       - run: pnpm lint && pnpm typecheck && pnpm test && pnpm build
       - run: node scripts/init-env.mjs
       - run: docker compose config --quiet && docker compose build api && docker compose up -d --wait
-      - run: pnpm test:e2e && node scripts/check-restart.mjs && pnpm test:e2e
+      - run: pnpm test:e2e && node scripts/check-restart.mjs && pnpm test:e2e && node --test tests/backend/p1-session-runtime.mjs
       - if: always()
         run: docker compose down

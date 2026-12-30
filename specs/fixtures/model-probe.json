@@ -1,0 +1,7 @@
+{
+  "model": "openai:gpt-5.4-mini",
+  "revision": 1,
+  "runId": "de86a701-6322-451e-9329-ae1d0817b02a",
+  "consent": true,
+  "billing": "OPENAI_PAID_ONCE"
+}

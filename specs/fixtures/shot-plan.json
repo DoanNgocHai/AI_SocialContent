@@ -1,0 +1,46 @@
+{
+  "characters": [
+    {
+      "name": "Mai",
+      "appearance": "short black hair",
+      "wardrobe": "indigo shirt"
+    },
+    {
+      "name": "Linh",
+      "appearance": "round glasses",
+      "wardrobe": "cream cardigan"
+    }
+  ],
+  "setting": "Rooftop with terracotta tiles",
+  "look": "Natural daylight",
+  "lines": [
+    {
+      "line": 1,
+      "location": "Rooftop beside a green water tank",
+      "people": [
+        "Mai"
+      ],
+      "cuts": [
+        {
+          "startsWith": "rồi cô nhìn",
+          "visual": "Over Mai’s shoulder, sky reflected in a small steel bowl on the roof.",
+          "motion": "Rack focus to the reflected sky."
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "location": "",
+      "people": [],
+      "cuts": []
+    },
+    {
+      "line": 3,
+      "location": "Under the awning",
+      "people": [
+        "Linh"
+      ],
+      "cuts": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "@ns/contracts",
-  "version": "0.3.1-p1.0",
+  "version": "0.3.2-p2.0",
   "private": true,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

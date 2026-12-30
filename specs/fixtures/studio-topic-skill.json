@@ -1,0 +1,17 @@
+{
+  "itemId": "19fa3bd5-b9cc-48c4-a482-c991e0e995ff",
+  "version": 1,
+  "runId": "640837e3-64ca-41c7-80d4-f51c88246069",
+  "task": "creative",
+  "text": "{\"direction\": \"Thiết lập cảnh rộng\", \"topic\": \"Tán xạ ánh sáng\", \"style\": \"\", \"pace\": 4}",
+  "instruction": "Mở bằng một quan sát.",
+  "mode": "topic",
+  "model": "openai:offline",
+  "consent": true,
+  "count": 6,
+  "packId": "knowledge@1",
+  "skillRef": {
+    "skillId": "c8fa0290-4ddd-4223-a43a-ba37ef7abe6b",
+    "revision": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "action": "save",
+  "skillId": "10289cc0-19a0-4649-a9d6-dbadd94a0805",
+  "revision": 1,
+  "name": "Chuyện trong bếp",
+  "ideas": "Bắt đầu từ một món ăn.",
+  "story": "Theo trình tự nấu món ăn.",
+  "shot": "Giữ vị trí bếp và dụng cụ.",
+  "production": {
+    "cast": "Đầu bếp áo trắng",
+    "setting": "Bếp gia đình",
+    "camera": "Cận tay",
+    "motion": "Giữ máy tĩnh",
+    "delivery": "Rõ ràng",
+    "pace": 6,
+    "voiceId": "testVoice"
+  }
+}

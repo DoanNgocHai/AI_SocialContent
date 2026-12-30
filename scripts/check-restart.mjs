@@ -3,21 +3,26 @@ import { setTimeout as wait } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { database } from "@ns/database";
 import { randomUUID } from "node:crypto";
-process.loadEnvFile();
+const envFile = process.argv[2] ?? ".env";
+process.loadEnvFile(envFile);
 const {
 	API_BASE_URL: base,
 	APP_BASE_URL: web,
 	COMPOSE_PROJECT_NAME: project,
 	DATABASE_URL: dbUrl,
 } = process.env;
-assert.match(project ?? "", /^ns-p1-(local|ci)$/);
+assert.match(project ?? "", /^ns-p1-(local|ci|takeover)$/);
 for (const url of [base, web, dbUrl])
 	assert.ok(["localhost", "127.0.0.1"].includes(new URL(url).hostname));
 function compose(...args) {
-	execFileSync("docker", ["compose", "-p", project, ...args], {
-		timeout: 160000,
-		stdio: "inherit",
-	});
+	execFileSync(
+		"docker",
+		["compose", "--env-file", envFile, "-p", project, ...args],
+		{
+			timeout: 160000,
+			stdio: "inherit",
+		},
+	);
 }
 const db = database();
 const row = await db.workspace.create({

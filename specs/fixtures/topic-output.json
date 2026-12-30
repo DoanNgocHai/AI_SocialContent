@@ -1,0 +1,33 @@
+{
+  "mode": "topic",
+  "shots": [
+    {
+      "chapter": "Buổi sáng",
+      "scene": "Pha cà phê",
+      "narration": "Tôi đặt phin lên ly.",
+      "visual": "Wide kitchen view with filter",
+      "motion": "Slow push in"
+    },
+    {
+      "chapter": "Buổi sáng",
+      "scene": "Pha cà phê",
+      "narration": "Nước nóng vừa rót làm cà phê nở.",
+      "visual": "Closeup of blooming grounds",
+      "motion": "Slow push in"
+    },
+    {
+      "chapter": "Buổi sáng",
+      "scene": "Thưởng thức",
+      "narration": "Tôi mang ly ra hiên.",
+      "visual": "Side view of hand carrying coffee",
+      "motion": "Slow push in"
+    },
+    {
+      "chapter": "Buổi sáng",
+      "scene": "Thưởng thức",
+      "narration": "Nắng sớm vừa chạm vào tay.",
+      "visual": "Sunlight on the cup handle",
+      "motion": "Slow push in"
+    }
+  ]
+}

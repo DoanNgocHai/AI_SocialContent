@@ -1,0 +1,64 @@
+{
+  "continuity": "Neutral station daylight, mustard yellow suitcase, red cards only for memories.",
+  "publication": {
+    "titles": [
+      "Bạn tin vào trí nhớ?",
+      "Chiếc vali ở sân ga",
+      "Hai người cùng sai",
+      "Bức ảnh kể gì?",
+      "Nhớ nhầm tập thể"
+    ],
+    "tiktok": "Bạn chọn màu nào? #trinho",
+    "facebook": "Hai người cùng nhớ sai một chi tiết. #minhhoa",
+    "youtube": "Một ví dụ về ký ức sai lệch. #trinho",
+    "pinned": "Bạn đã từng nhớ nhầm điều gì?",
+    "thumbnail": "Mustard suitcase beside two red swatches on a wooden table."
+  },
+  "shots": [
+    {
+      "loi_doc": "Hai người đều nhớ chiếc vali đỏ. Bạn có tin họ?",
+      "muc_dich": "Gợi nghi vấn",
+      "chi_tiet_moi": "Hai thẻ đỏ",
+      "chuyen_canh": "Cắt sang ảnh",
+      "camera": "Overhead",
+      "visual": "Two red swatches on a wooden table in window light",
+      "motion": "Fingers place the second swatch",
+      "sound": "Tiếng ga tàu",
+      "check": "Tình huống minh họa"
+    },
+    {
+      "loi_doc": "Ảnh chụp hôm ấy lại cho thấy chiếc vali màu vàng.",
+      "muc_dich": "Đối chiếu",
+      "chi_tiet_moi": "Ảnh gốc",
+      "chuyen_canh": "Mở rộng khung",
+      "camera": "Close-up",
+      "visual": "Station photo of a mustard yellow suitcase by a bench in daylight",
+      "motion": "Slow push into the photograph",
+      "sound": "Tiếng ga tàu",
+      "check": "Tình huống minh họa"
+    },
+    {
+      "loi_doc": "Đó là một ví dụ minh họa cho hiệu ứng Mandela.",
+      "muc_dich": "Giải thích",
+      "chi_tiet_moi": "So sánh",
+      "chuyen_canh": "Giữ hình",
+      "camera": "Wide",
+      "visual": "Two red swatches beside a photo of a yellow suitcase, soft daylight",
+      "motion": "Hold steady as the hand retreats",
+      "sound": "Tiếng ga tàu",
+      "check": "Tình huống minh họa"
+    }
+  ],
+  "coverage": [
+    {
+      "point": "Minh họa",
+      "scene": 1,
+      "quote": "Hai người đều nhớ chiếc vali đỏ. Bạn có tin họ?"
+    },
+    {
+      "point": "Cơ chế",
+      "scene": 0,
+      "quote": ""
+    }
+  ]
+}

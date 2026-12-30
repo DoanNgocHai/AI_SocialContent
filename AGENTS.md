@@ -1,8 +1,15 @@
-# Codex — NextSocial AI Dual Dev v3
-Phản hồi tiếng Việt; giữ định danh kỹ thuật. Đọc [team/START_HERE.md](team/START_HERE.md). Xác nhận đang làm vai trò dev-01, dev-02 hoặc tech-lead; nếu chưa rõ hỏi. Sau đó đọc AGENTS.md, TASKS.md, PROGRESS.md, HANDOFF.md của vai trò được giao và các quy tắc team. Không tự chọn vai trò hay chiếm task của Dev khác.
-- Đọc docs/project/PROJECT_CONTEXT.md, docs/engineering/DECISIONS.md, docs/engineering/ARCHITECTURE.md, docs/engineering/CODING_STANDARDS.md, docs/engineering/TESTING.md và Skill phù hợp qua docs/SKILLS.md. Xem specs theo phạm vi; draft không phải code đã xác minh.
-- Kiểm tra Git, thay đổi người dùng, dependency và status qua `python3 scripts/team_status.py --role <role>`. Chọn một task READY có đủ điều kiện. Nếu blocked, review/hỗ trợ bằng đề xuất; không ghi DONE giả, không vượt owner.
-- Ghi IN_PROGRESS vào status.json của vai trò, task branch riêng. Chạy kiểm thử và giữ log đã che secret; sửa nguyên nhân gốc. Ghi REVIEW khi có PR. DONE chỉ sau merge vào develop, có evidence commit + lệnh/kết quả; block ghi note rõ. Không ghi đè progress/handoff của người khác.
-- Đối chiếu code và state thực tế trước khi tiếp tục. Mỗi phiên lưu tiến độ riêng và bước tiếp theo. Tech Lead duy trì tổng quan/gate, không auto-authorize merge. Đọc [team/TEAM_RULES.md](team/TEAM_RULES.md) và [team/OWNERSHIP.md](team/OWNERSHIP.md).
-- Giữ FREE_ONLY, simulation mặc định. Không tự gọi API trả phí, kết nối thật, đăng thật, đẩy remote hoặc production nếu chưa được trao quyền. Không chép secret vào log. Không sửa prototype để thay cho việc triển khai. Dùng bản dựng fixture có quyền sử dụng, không lấy tài nguyên ngoài trái quyền.
-- Nếu thay đổi shared contracts, migration, lockfile hoặc phạm vi task: PR riêng và review theo owner. Không hạ kiểm thử để qua gate. Nếu phát hiện xung đột hoặc lỗi chặn, ghi role progress và yêu cầu Tech Lead điều phối.
+# NextSocial AI · Hướng dẫn phát triển
+
+Codex phụ trách toàn bộ dự án theo yêu cầu chủ dự án. Phản hồi tiếng Việt, giữ định danh kỹ thuật. Một người thực hiện cả web, API, worker, database và kiểm thử. Các thư mục vai trò trong team lưu lịch sử bàn giao.
+
+## Bắt đầu phiên
+
+- Đọc [bước tiếp tục](docs/project/HANDOFF.md), [tiến độ](docs/project/PROGRESS.md), [lộ trình](docs/project/ROADMAP.md) và [kiến trúc source](docs/engineering/ARCHITECTURE.md). Tra [quy chuẩn](docs/engineering/CODING_STANDARDS.md), [kiểm thử](docs/engineering/TESTING.md) và [skills](docs/SKILLS.md) theo phạm vi.
+- Đối chiếu file, migration, kết quả test và thay đổi có sẵn. Dùng [danh mục công việc](docs/project/TASKS.md) và `team/tasks.json` để kiểm tra phạm vi và dependency. Chọn phần nhỏ nhất có thể tích hợp và kiểm chứng tiếp theo.
+- Theo yêu cầu hiện tại, làm việc local và chưa thực hiện quy trình Git remote. Registry cũ giữ bằng chứng lịch sử. Ghi từng phần đã triển khai và kết quả kiểm chứng vào tài liệu tiến độ chung. Phân biệt chạy local, chạy CI và phê duyệt phát hành.
+
+## Thay đổi mã
+
+- Giữ NestJS dạng modular monolith. Controller nhận HTTP, service kiểm quyền và điều phối, repository truy vấn dữ liệu. Web dùng contracts và API. Worker dùng payload từ contracts, đọc lại quyền và trạng thái tại nguồn dữ liệu.
+- Giữ Standalone First, simulation và FREE_ONLY. Chỉ kết nối tài khoản thật, gọi API tính phí, đăng bài, push hoặc triển khai production khi chủ dự án cấp quyền. Che secret trong log và dùng DB thử riêng khi kiểm thử có ghi dữ liệu.
+- Khi đổi hợp đồng hoặc migration, cập nhật DTO, tài liệu, fixture, kiểm thử và consumer liên quan. Chạy kiểm thử mục tiêu và kiểm thử hồi quy trước khi ghi kết quả. Bàn giao blocker và điểm tiếp tục cụ thể trong tài liệu chung.

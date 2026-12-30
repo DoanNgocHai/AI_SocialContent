@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { z } from "zod";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { type Prisma, PrismaClient } from "@prisma/client";
+import { z } from "zod";
 
 export const settings = z.object({
 	DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -27,18 +27,33 @@ export const active = () => ({
 	expiresAt: { gt: new Date() },
 });
 export async function membership(
-	db: PrismaClient,
+	db: Prisma.TransactionClient,
 	sessionId: string,
 	workspaceId: string,
 ) {
-	return db.membership.findFirst({
+	const member = await db.membership.findFirst({
 		where: {
 			workspaceId,
 			user: { sessions: { some: { id: sessionId, ...active() } } },
 		},
-		select: { role: true, workspace: { select: { id: true, name: true } } },
+		select: {
+			id: true,
+			role: true,
+			workspace: { select: { id: true, name: true } },
+		},
 	});
+	return member
+		? {
+				membershipId: member.id,
+				role: member.role,
+				workspace: member.workspace,
+			}
+		: null;
 }
+export type { Prisma } from "@prisma/client";
+export { checksum, sceneDigest } from "./scene.js";
+export { approvedVideo } from "./video.js";
+
 function derive(password: string, salt: string) {
 	return new Promise<Buffer>((resolve, reject) =>
 		scrypt(

@@ -10,3 +10,6 @@ Tiêu chí P1-03-FE: tải workspace A, bắt đầu request A còn chờ, rồi
 ## Điểm tiếp tục sau kiểm chứng
 
 Review mới nhất ở [tiến độ](PROGRESS.md). Dùng OpenAPI 0.3.1-p1.1 tại `aaf4c63` để đối chiếu UI. Dashboard hiện dùng schema Health chung cho cả HTTP 200 và 503. Khi nhận P1-02-FE, cần phân loại theo cặp status HTTP và payload, kể cả 503 có status ready hoặc hai dịch vụ đều true. Khi nhận P1-03-FE, kiểm thử cookie có Path /api/v1 và tình huống response workspace cũ đến muộn. Mở P1-01-FE khi P1-C và P1-01-BE đủ bằng chứng merge trên develop.
+## Sau khi thực hiện local
+
+Xem [kết quả P1](PROGRESS.md). Các trang /dashboard và /workspaces đã có trên cụm thử. Kiểm tra Chrome bằng scripts/check-dashboard.mjs và file môi trường của cụm. Test sử dụng account tổng hợp và dọn dữ liệu thử. Các ticket chính thức vẫn chờ quy trình Git khi khôi phục quy trình đó.

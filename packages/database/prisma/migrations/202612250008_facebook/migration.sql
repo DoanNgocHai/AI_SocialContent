@@ -1,0 +1,8 @@
+CREATE TABLE "FacebookPage" (
+ "workspaceId" TEXT NOT NULL REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ "pageId" TEXT NOT NULL,
+ "name" TEXT NOT NULL,
+ "credential" TEXT NOT NULL,
+ "linkedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY ("workspaceId","pageId")
+);

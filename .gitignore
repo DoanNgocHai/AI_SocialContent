@@ -20,3 +20,7 @@ next-env.d.ts
 /.ns-verify-p1/
 /.vscode/
 /.github/modernize/.runtime/
+
+# Local Studio imports and reference videos
+/input/*.mp4
+/input/nextsocial-timeline.json

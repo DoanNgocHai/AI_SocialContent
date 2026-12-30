@@ -1,0 +1,65 @@
+.playground {
+	max-width: 1120px;
+	margin: auto;
+	overflow-wrap: anywhere;
+}
+.playground fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+}
+.playground fieldset > label {
+	display: grid;
+	gap: 6px;
+	margin: 0 0 14px;
+}
+.playground textarea,
+.playground select {
+	width: 100%;
+	min-width: 0;
+	background: var(--card);
+}
+.playground .model-choice {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	border-bottom: 1px solid var(--border);
+	padding: 10px 0;
+	margin: 8px 0;
+}
+.playground .model-choice label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	min-width: 140px;
+}
+.playground .model-choice input {
+	width: 18px;
+	height: 18px;
+}
+.playground .samples {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+	gap: 16px;
+	margin-top: 14px;
+}
+.playground .samples article {
+	margin: 0;
+	min-width: 0;
+}
+.playground .preview-art {
+	background: center / contain no-repeat;
+	height: 410px;
+	margin: 12px auto;
+}
+.playground .row {
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 12px 0;
+}
+.playground details {
+	margin: 12px 0;
+}

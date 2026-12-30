@@ -1,0 +1,18 @@
+[
+  {
+    "action": "pause",
+    "id": "84d858e8-427e-444a-8ca1-38b77e31bb87"
+  },
+  {
+    "action": "resume",
+    "id": "84d858e8-427e-444a-8ca1-38b77e31bb87"
+  },
+  {
+    "action": "retry",
+    "id": "84d858e8-427e-444a-8ca1-38b77e31bb87",
+    "slotIds": [
+      "05896703-b134-4718-a94b-e552f62137b4",
+      "165d1f50-444c-4ca9-ab64-614afeb97397"
+    ]
+  }
+]

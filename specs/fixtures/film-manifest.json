@@ -1,0 +1,38 @@
+[
+  {
+    "ordinal": 1,
+    "startMs": 0,
+    "durationMs": 10000,
+    "text": "Chỉ với một chiếc phin nhỏ, bạn có thể pha cà phê sữa đá ngay tại nhà."
+  },
+  {
+    "ordinal": 2,
+    "startMs": 10000,
+    "durationMs": 10000,
+    "text": "Tráng phin bằng nước nóng. Cho hai thìa sữa đặc vào đáy ly."
+  },
+  {
+    "ordinal": 3,
+    "startMs": 20000,
+    "durationMs": 10000,
+    "text": "Thêm cà phê vào phin. Gõ nhẹ cho đều rồi đặt nắp gài."
+  },
+  {
+    "ordinal": 4,
+    "startMs": 30000,
+    "durationMs": 10000,
+    "text": "Rót một chút nước nóng, chờ cà phê nở rồi châm thêm nước."
+  },
+  {
+    "ordinal": 5,
+    "startMs": 40000,
+    "durationMs": 10000,
+    "text": "Đợi từng giọt cà phê rơi xuống. Khuấy đều cho lớp sữa tan hết."
+  },
+  {
+    "ordinal": 6,
+    "startMs": 50000,
+    "durationMs": 10000,
+    "text": "Cho đá vào ly. Vậy là bạn đã có một ly cà phê sữa đá thơm ngon."
+  }
+]

@@ -14,3 +14,6 @@
 ## Điểm tiếp tục sau kiểm chứng
 
 Dùng commit gốc `dacb676` khi mở PR P1-C. Nhánh `chore/lead/P1-integration-candidate` tại `aaf4c63` dùng để tham chiếu kết quả tích hợp với baseline, do chứa sẵn thay đổi của nhiều ticket. Sau khi có bằng chứng merge P1-C, chuẩn bị P1-01-BE từ develop, đối chiếu version manifest với OpenAPI 0.3.1-p1.1 và chạy frozen install, build API, health 200.
+## Sau khi thực hiện local
+
+Xem [kết quả P1](PROGRESS.md). Runtime dùng cụm ns-p1-takeover và file môi trường riêng. Khi mở lại quy trình Git, dùng diff hiện tại và bằng chứng local để chuẩn bị PR theo ticket. Workflow đã bổ sung ca phiên hết hạn và cần xác minh trên runner GitHub.

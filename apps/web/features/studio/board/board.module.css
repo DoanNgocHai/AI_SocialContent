@@ -1,0 +1,270 @@
+.board {
+	color: var(--text);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.board summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.board fieldset {
+	display: grid;
+	gap: 12px;
+	border: 0;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+.board fieldset label {
+	margin: 0;
+	min-width: 0;
+	color: var(--text);
+	font-weight: 500;
+}
+.board input,
+.board select,
+.board textarea {
+	color: var(--text);
+	min-width: 0;
+	max-width: 100%;
+	font: inherit;
+}
+.board textarea {
+	display: block;
+	width: 100%;
+	min-height: 62px;
+	resize: vertical;
+}
+.board input[type="checkbox"] {
+	width: 18px;
+}
+.board pre {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 300px;
+	overflow: auto;
+}
+.board button {
+	font-weight: 500;
+}
+.board > fieldset > button {
+	justify-self: start;
+}
+.board .primary,
+.footer button:first-child {
+	background: #5145c7;
+	color: white;
+	border-color: transparent;
+}
+.brief {
+	display: grid;
+	gap: 14px;
+	padding: 16px;
+	background: var(--page);
+	border-radius: 12px;
+	grid-template-columns: minmax(0, 1fr);
+}
+.tools,
+.bar,
+.headline,
+.footer,
+.point {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.board .tools label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-right: auto;
+}
+.tools input[type="number"] {
+	max-width: 74px;
+}
+.grid,
+.board .editor {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+	gap: 12px;
+}
+.board .editor {
+	margin-top: 14px;
+}
+.wide {
+	grid-column: 1 / -1;
+}
+.headline,
+.point {
+	justify-content: space-between;
+}
+.headline span,
+.point small {
+	color: var(--muted);
+	font-size: 13px;
+}
+.board .shot {
+	margin: 0;
+	border-top: 1px solid var(--border);
+}
+.shot:last-child {
+	border-bottom: 1px solid var(--border);
+}
+.board .shot > summary {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	gap: 14px;
+	align-items: baseline;
+	color: var(--text);
+	padding: 13px 4px;
+	font-weight: 450;
+	line-height: 1.55;
+}
+.shot > summary::after {
+	content: "+";
+	color: var(--accent);
+	font-weight: 600;
+}
+.shot[open] > summary::after {
+	content: "−";
+}
+.shot > summary small {
+	margin: 0;
+}
+.num {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--accent);
+	font-variant-numeric: tabular-nums;
+}
+.shot[open] {
+	padding-bottom: 18px;
+}
+.shot[open] > .bar {
+	margin-block: 10px;
+}
+.ideas,
+.more[open],
+.coverage {
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+}
+.board .ideas button {
+	text-align: left;
+	line-height: 1.5;
+}
+.board .ideas button[aria-pressed="true"] {
+	border-color: var(--accent);
+	background: var(--page);
+	color: var(--text);
+}
+.coverage {
+	border-left: 3px solid var(--accent);
+	padding: 8px 14px;
+}
+.point {
+	border-top: 1px solid var(--border);
+	padding: 10px 0;
+}
+.point > div {
+	flex: 1;
+	min-width: min(180px, 100%);
+}
+.point select,
+.footer select {
+	width: auto;
+}
+.footer {
+	justify-content: flex-end;
+}
+.footer button:first-child {
+	margin-right: auto;
+}
+.board p {
+	margin: 0;
+}
+@media (max-width: 560px) {
+	.brief {
+		padding: 10px;
+	}
+	.board .shot > summary {
+		gap: 7px;
+		font-size: 14px;
+	}
+	.tools button,
+	.footer button {
+		flex: 1 1 auto;
+	}
+	.board .tools label {
+		width: 100%;
+	}
+}
+.preview {
+	display: block;
+	width: 126px;
+	aspect-ratio: 9 / 16;
+	background-size: cover;
+	border-radius: 8px;
+}
+.preview:hover {
+	width: min(260px, 100%);
+}
+
+.previewDialog {
+	width: min(760px, 92vw);
+	max-height: 85vh;
+	border: 1px solid #dae0f2;
+	border-radius: 16px;
+	color: var(--text);
+	background: var(--card);
+	padding: 24px;
+}
+.previewDialog::backdrop {
+	background: #121b4166;
+}
+.previewDialog pre {
+	background: var(--page);
+	padding: 14px;
+	border-radius: 10px;
+}
+.board .previewDialog .bar {
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+.board .shot > summary {
+	scroll-margin-top: 85px;
+}
+.board .shot > summary:hover {
+	background: var(--page);
+}
+.board .shot[open] > summary {
+	color: var(--accent);
+}
+.board .editor label {
+	align-content: start;
+}
+.board .editor input[type="checkbox"] {
+	justify-self: start;
+}
+.board .brief textarea {
+	height: auto;
+}
+
+.board .brief .source {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 400;
+}
+.board .source input {
+	margin: 0;
+}
+.board .sourceBox {
+	min-width: 0;
+}
+.board .sourceBox textarea {
+	margin-top: 8px;
+}

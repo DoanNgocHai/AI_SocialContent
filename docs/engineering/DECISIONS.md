@@ -21,3 +21,8 @@ Câu 34 ban đầu chuyển sang thảo luận Claude. Không coi đó là lựa
 
 
 Quyết định triển khai đề xuất v2: Dev2 sở hữu manifest, lockfile, migrations và contract; Dev1 sở hữu UI; Tech Lead giữ registry/gate. Có thể điều chỉnh tải công việc bằng PR có người duyệt.
+## 25/12/2026 · Một người phụ trách và ranh giới module
+
+Theo yêu cầu chủ dự án, Codex phụ trách toàn bộ NextSocial. Tiến độ và bàn giao chung thay cho các nhật ký phân vai trong vận hành hiện tại. Registry vai trò cũ lưu lịch sử, ID và quan hệ phụ thuộc.
+
+Giữ modular monolith. Tách auth, workspace, catalog và health thành module NestJS. Gom mã UI theo tính năng và tách job BullMQ khỏi bootstrap. Tổ chức theo nghiệp vụ để connector P2-02 có module sở hữu rõ ràng. Xem [bản đồ source](ARCHITECTURE.md).

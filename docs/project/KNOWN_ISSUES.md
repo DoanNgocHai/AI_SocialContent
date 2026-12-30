@@ -1,5 +1,14 @@
 # Vấn đề mở
 
+## Rà soát 25/12/2026
+
+- K01 đã có liên kết ba nền tảng. Việc chọn kênh được phép đăng thử còn mở ở A06. K02 và K03 còn phụ thuộc phạm vi AI và tài nguyên media.
+- K04 có 10 migration local và kiểm thử quyền, còn diễn tập phục hồi nhiều worker. K05 chưa áp dụng trong giai đoạn local. K06 đã có UI đăng nhập và nhận lời mời, chưa kết luận sẵn sàng đăng ký công khai.
+- K07 · A01/A02 · Đã sửa local và kiểm thử với dữ liệu thử. Còn kiểm chứng đọc hồ sơ, thu hồi và gia hạn trên tài khoản được phép.
+- K08 · A09 · Bài thử mời thành viên timeout sau đăng nhập trong chuỗi, chạy riêng đạt. Đã xác nhận POST session trả 429 khi nhiều bộ dùng chung giới hạn. Chạy lại sau giới hạn đạt. Cần điều phối lịch suite. Xem [báo cáo](../../reports/REVIEW-2026-12-25.md).
+
+## Ghi nhận lịch sử
+
 - K01 · P2/P4 · Chưa chọn nền tảng tích hợp đầu tiên. Đóng khi kiểm tra quyền và có căn cứ lựa chọn connector thử nghiệm. Không chặn P1.
 - K02 · P3 · Chưa xác minh provider, model ID, hạn mức, chi phí và quyền API. Mặc định dùng mock. Không giả định Free Only đủ sản xuất 30 video thật.
 - K03 · P4 · Cần tài nguyên có quyền sử dụng để kiểm tra dựng thực tế. Nguyên mẫu HTML không phải video render.

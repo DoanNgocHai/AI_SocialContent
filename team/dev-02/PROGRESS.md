@@ -24,3 +24,18 @@ Windows, Python 3.12, Node 24.24.0, pnpm 10.34.10, Docker Engine 29.1.3, Compose
 ## 25/12/2026 · Kiểm chứng ứng viên tích hợp
 
 `dacb676` được đưa vào ứng viên `aaf4c63` sau khi áp dụng ghi chú review `ac6b64d`, trên baseline `f91ba34`. `python scripts/check_pack.py`, `python scripts/check_contracts.py`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (7/7) và `pnpm build` đều đạt. Compose project `ns-p1-takeover` dựng từ ứng viên có 5/5 dịch vụ healthy. `node --env-file=.local/p1-takeover/.env --test tests/integration/foundation.test.mjs tests/backend/p1-session-runtime.mjs --test-concurrency=1` đạt 4/4. P1-C vẫn IN_PROGRESS, chờ review độc lập và merge. GitHub Actions chưa chạy.
+## Thực hiện Phase 1 local ngày 25/12/2026
+
+| Ticket | Kết quả local |
+|---|---|
+| P1-C | Giữ OpenAPI 0.3.1-p1.1, kiểm 25 phản hồi hợp lệ và 8 phản hồi không hợp lệ. |
+| P1-01-BE | Dùng baseline có sẵn, build API và /api/v1/health trả 200. Docker cài dependencies từ frozen lockfile. |
+| P1-02-BE | Compose 5 dịch vụ healthy. Ngắt Redis/PostgreSQL/API và khôi phục thành công. Restart giữ bản ghi xác minh. |
+| P1-03-BE | Compose DB thử áp dụng migration, test quyền workspace/worker và phiên hết hạn. E2E 4/4 sau restart. |
+| P1-04-BE | CI chạy thêm ca phiên hết hạn; cập nhật địa chỉ API public cho web trong Compose. Lint, typecheck, 7 unit test, build và E2E đạt local. Workflow GitHub chưa chạy remote. |
+## Cấp tài khoản local ngày 25/12/2026
+
+Thêm scripts/create-local-owner.mjs để cấp tài khoản Owner có mật khẩu ngẫu nhiên và tạo workspace cùng giao dịch. Script dùng schema Login, hash mật khẩu hiện có, giới hạn kết nối loopback và từ chối ghi đè. Đã chạy trên cụm ns-p1-takeover và kiểm tra thông tin đăng nhập nằm trong thư mục bị Git bỏ qua.
+## P2-C và P2-01-BE · Kết quả local
+
+Đã đối chiếu OpenAPI 0.3.2-p2.0, DTO và fixture. Migration 202612250001_catalog áp dụng trên DB P1 và DB mới ns_p2_empty_check. API CRUD đã kiểm replay đồng thời, audit một lần, khóa ngoại tenant/provider, quyền ChannelGrant và thu hồi quyền, cùng từ chối xóa bản ghi đang được tham chiếu. Ca nhóm lỗi khi dùng nested createMany đã được sửa bằng ghi join trực tiếp trong cùng giao dịch. Unit/contract 10/10 và tích hợp 5/5. P2-02-BE sẽ tiếp tục adapter giả cho Facebook, TikTok và YouTube.

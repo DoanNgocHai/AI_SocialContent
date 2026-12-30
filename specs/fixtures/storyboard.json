@@ -1,0 +1,50 @@
+{
+  "revision": 0,
+  "board": {
+    "topic": "Hiệu ứng Mandela",
+    "audience": "",
+    "goal": "",
+    "style": "",
+    "choice": "",
+    "ideas": [],
+    "skills": {
+      "ideas": {
+        "model": "qwen3-1.7b",
+        "instruction": "Kể bằng ví dụ cụ thể."
+      },
+      "story": {
+        "model": "qwen3-1.7b",
+        "instruction": "Kể bằng ví dụ cụ thể."
+      },
+      "shot": {
+        "model": "qwen3-1.7b",
+        "instruction": "Kể bằng ví dụ cụ thể."
+      }
+    },
+    "shots": [
+      {
+        "id": "fd78d350-eeed-4333-854a-07455bd35916",
+        "purpose": "Mở bằng phép thử",
+        "narration": "Bạn vừa thấy chiếc vali màu gì?",
+        "visual": "Overhead view of a yellow suitcase on a blue tiled floor in soft daylight",
+        "motion": "Slow pull back as a hand covers the suitcase",
+        "transition": "Cắt khi che kín",
+        "seconds": 10,
+        "locked": false,
+        "approved": false,
+        "evidence": "",
+        "verify": false,
+        "images": [],
+        "crop": 50
+      }
+    ],
+    "mustCover": "Câu hỏi mở",
+    "coverage": [
+      {
+        "point": "Câu hỏi mở",
+        "id": "fd78d350-eeed-4333-854a-07455bd35916",
+        "quote": "Bạn vừa thấy chiếc vali màu gì?"
+      }
+    ]
+  }
+}

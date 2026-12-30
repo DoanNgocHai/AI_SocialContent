@@ -24,22 +24,86 @@ model User {
   memberships  Membership[]
 }
 
+model Invitation {
+ id String @id @default(cuid())
+ workspaceId String
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+ email String
+ role Role
+ digest String @unique
+ expiresAt DateTime
+ @@unique([workspaceId,email])
+}
+
+model FacebookPage {
+ workspaceId String
+ pageId String
+ name String
+ credential String
+ linkedAt DateTime @default(now())
+ checkedAt DateTime?
+ avatarUrl String?
+ syncIssue String?
+ linkVersion String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+ @@id([workspaceId,pageId])
+}
+
+model SocialAccount {
+ workspaceId String
+ provider Platform
+ externalId String
+ name String
+ credential String
+ checkedAt DateTime?
+ avatarUrl String?
+ syncIssue String?
+ linkVersion String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ expiresAt DateTime
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+ @@id([workspaceId,provider,externalId])
+}
+model StudioProvider {
+ workspaceId String
+ provider String
+ credential String?
+ revision Int @default(1)
+ models String[] @default([])
+ checkedAt DateTime?
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+ @@id([workspaceId,provider])
+}
 model Workspace {
-  id          String       @id @default(cuid())
+  videoSkills VideoSkillRevision[]
+ providers StudioProvider[]
+  studioDefaults Json?
+  studioVersion Int @default(0)
+ socialAccounts SocialAccount[]
+ facebookPages FacebookPage[]
+ invitations Invitation[]
+  campaigns Campaign[]
+  brands      Brand[]
+  groups      ChannelGroup[]
+  connections Connection[]
+  channels    Channel[]
+  idempotency IdempotencyRecord[]
+  audit       AuditEvent[]
+  id          String              @id @default(cuid())
   name        String
-  createdAt   DateTime     @default(now())
+  createdAt   DateTime            @default(now())
   memberships Membership[]
 }
 
 model Membership {
-  id          String    @default(cuid())
+  grants      ChannelGrant[]
+  id          String         @default(cuid())
   workspaceId String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id])
   userId      String
   role        Role
-  user        User      @relation(fields: [userId], references: [id])
+  user        User           @relation(fields: [userId], references: [id])
 
   @@id([workspaceId, id])
   @@unique([workspaceId, userId])
@@ -56,4 +120,355 @@ model LoginSession {
   user          User      @relation(fields: [userId], references: [id])
 
   @@index([userId, expiresAt])
+}
+
+enum Platform {
+  facebook
+  tiktok
+  youtube
+}
+
+enum ChannelStatus {
+  ACTIVE
+  PAUSED
+}
+
+enum ConnectionStatus {
+  PENDING
+  CONNECTED
+  EXPIRED
+  DISCONNECTED
+}
+
+model Brand {
+  workspaceId String
+  id          String    @default(cuid())
+  name        String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  channels    Channel[]
+
+  @@id([workspaceId, id])
+}
+
+model ChannelGroup {
+  workspaceId String
+  id          String               @default(cuid())
+  name        String
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  members     ChannelGroupMember[]
+
+  @@id([workspaceId, id])
+}
+
+model Connection {
+  workspaceId String
+  id          String           @default(cuid())
+  name        String
+  provider    Platform
+  status      ConnectionStatus @default(PENDING)
+  scopes      String[]         @default([])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  channels    Channel[]
+
+  @@id([workspaceId, id])
+  @@unique([workspaceId, id, provider])
+}
+
+model Channel {
+  videoDefault VideoSkillDefault?
+  campaigns CampaignTarget[]
+  plannedItems PlannedItem[]
+  plannedSlots PlannedSlot[]
+  workspaceId  String
+  id           String               @default(cuid())
+  name         String
+  platform     Platform
+  externalId   String
+  status       ChannelStatus        @default(ACTIVE)
+  brandId      String?
+  connectionId String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  workspace    Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  brand        Brand?               @relation(fields: [workspaceId, brandId], references: [workspaceId, id], onDelete: Restrict)
+  connection   Connection?          @relation(fields: [workspaceId, connectionId, platform], references: [workspaceId, id, provider], onDelete: Restrict)
+  groups       ChannelGroupMember[]
+  grants       ChannelGrant[]
+
+  @@id([workspaceId, id])
+  @@unique([workspaceId, platform, externalId])
+  @@index([workspaceId, brandId])
+  @@index([workspaceId, connectionId, platform])
+}
+
+model ChannelGroupMember {
+  workspaceId String
+  groupId     String
+  channelId   String
+  group       ChannelGroup @relation(fields: [workspaceId, groupId], references: [workspaceId, id], onDelete: Cascade)
+  channel     Channel      @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@id([workspaceId, groupId, channelId])
+  @@index([workspaceId, channelId])
+}
+
+model ChannelGrant {
+  workspaceId  String
+  membershipId String
+  channelId    String
+  createdAt    DateTime   @default(now())
+  revokedAt    DateTime?
+  membership   Membership @relation(fields: [workspaceId, membershipId], references: [workspaceId, id], onDelete: Cascade)
+  channel      Channel    @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@id([workspaceId, membershipId, channelId])
+  @@index([workspaceId, channelId])
+}
+
+model IdempotencyRecord {
+  workspaceId String
+  scope       String
+  key         String
+  payloadHash String
+  statusCode  Int
+  response    Json
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@id([workspaceId, scope, key])
+  @@index([workspaceId, createdAt])
+}
+
+model Campaign {
+ paused Boolean @default(false)
+ workspaceId String
+ id String
+ name String
+ start DateTime
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ targets CampaignTarget[]
+ items PlannedItem[]
+ @@id([workspaceId,id])
+}
+
+model CampaignTarget {
+ workspaceId String
+ campaignId String
+ channelId String
+ campaign Campaign @relation(fields:[workspaceId,campaignId],references:[workspaceId,id],onDelete:Cascade)
+ channel Channel @relation(fields:[workspaceId,channelId],references:[workspaceId,id],onDelete:Restrict)
+ @@id([workspaceId,campaignId,channelId])
+}
+
+model StoryScene {
+ workspaceId String
+ itemId String
+ digest String
+ subtitle String
+ image Bytes
+ voice Bytes
+ imageSource String
+ voiceSource String
+ grantedBy String
+ createdAt DateTime @default(now())
+ motion Bytes?
+ clip Bytes?
+ clipHash String?
+ renderer String?
+ item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Cascade)
+ @@id([workspaceId,itemId,digest])
+}
+
+model BoardExport {
+ workspaceId String
+ itemId String
+ revision Int
+ itemVersion Int
+ file Bytes
+ createdAt DateTime @default(now())
+ board BoardRevision @relation(fields:[workspaceId,itemId,revision],references:[workspaceId,itemId,revision],onDelete:Cascade)
+ @@id([workspaceId,itemId,revision,itemVersion])
+}
+model BoardRevision {
+ exports BoardExport[]
+ workspaceId String
+ itemId String
+ revision Int
+ author String
+ createdAt DateTime @default(now())
+ content Json
+ item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Cascade)
+ @@id([workspaceId,itemId,revision])
+}
+model BoardClip {
+ workspaceId String
+ itemId String
+ digest String
+ original Bytes
+ author String
+ createdAt DateTime @default(now())
+ item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Cascade)
+ @@id([workspaceId,itemId,digest])
+}
+model BoardImage {
+ workspaceId String
+ itemId String
+ digest String
+ original Bytes
+ mime String
+ author String
+ createdAt DateTime @default(now())
+ item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Cascade)
+ @@id([workspaceId,itemId,digest])
+}
+model BoardVoice {
+ workspaceId String
+ itemId String
+ digest String
+ original Bytes
+ durationMs Int
+ author String
+ createdAt DateTime @default(now())
+ item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Cascade)
+ @@id([workspaceId,itemId,digest])
+}
+model PlannedItem {
+ studioRuns StudioRun[]
+ studioDeletedAt DateTime?
+ studioRevision Int @default(0)
+ boards BoardRevision[]
+ boardImages BoardImage[]
+ boardClips BoardClip[]
+ boardVoices BoardVoice[]
+ studioPlan Json?
+ planVersion Int @default(0)
+ scenes StoryScene[]
+ campaignId String?
+ position Int?
+ campaign Campaign? @relation(fields:[workspaceId,campaignId],references:[workspaceId,id],onDelete:Restrict)
+ @@unique([workspaceId,campaignId,position])
+  workspaceId String
+  id String
+  channelId String
+  version Int @default(1)
+  channel Channel @relation(fields:[workspaceId,channelId],references:[workspaceId,id],onDelete:Restrict)
+  revisions PlannedRevision[]
+  @@id([workspaceId,id])
+}
+
+model PreparedVideo {
+ workspaceId String
+ itemId String
+ version Int
+ file Bytes
+ revision PlannedRevision @relation(fields:[workspaceId,itemId,version],references:[workspaceId,itemId,version],onDelete:Cascade)
+ @@id([workspaceId,itemId,version])
+}
+
+model PlannedRevision {
+  sceneKeys String[] @default([])
+  video PreparedVideo?
+  workspaceId String
+  itemId String
+  version Int
+  title String
+  text String
+  approvedBy String?
+  item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Restrict)
+  slots PlannedSlot[]
+  @@id([workspaceId,itemId,version])
+}
+
+model PlannedSlot {
+  scheduledBy String?
+  preparedAt DateTime?
+  preparationError String?
+  lease String?
+  nextAttemptAt DateTime?
+  attempts Int @default(0)
+  @@index([preparedAt,confirmedAt,at])
+  slotId String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  originalAt DateTime?
+  confirmedAt DateTime?
+  confirmedBy String?
+  issue String?
+  workspaceId String
+  channelId String
+  at DateTime
+  itemId String
+  version Int
+  revision PlannedRevision @relation(fields:[workspaceId,itemId,version],references:[workspaceId,itemId,version],onDelete:Restrict)
+  channel Channel @relation(fields:[workspaceId,channelId],references:[workspaceId,id],onDelete:Restrict)
+  @@id([workspaceId,channelId,at])
+  @@index([workspaceId,itemId,version])
+}
+
+model AuditEvent {
+  @@index([workspaceId, createdAt,id])
+  workspaceId String
+  id          String    @default(cuid())
+  actorId     String
+  action      String
+  resourceId  String
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@id([workspaceId, id])
+  @@index([workspaceId, createdAt])
+}
+
+model VideoSkillRevision {
+  production Json?
+  workspaceId String
+  skillId String
+  revision Int
+  authorId String
+  name String
+  ideas String
+  story String
+  shot String
+  createdAt DateTime @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  defaults VideoSkillDefault[]
+  @@id([workspaceId, skillId, revision])
+}
+model VideoSkillDefault {
+  workspaceId String
+  channelId String
+  skillId String
+  revision Int
+  channel Channel @relation(fields: [workspaceId, channelId], references: [workspaceId, id], onDelete: Cascade)
+  skill VideoSkillRevision @relation(fields: [workspaceId, skillId, revision], references: [workspaceId, skillId, revision], onDelete: Cascade)
+  @@id([workspaceId, channelId])
+  @@index([workspaceId, skillId, revision])
+}
+
+model StudioRun {
+ workspaceId String
+ actorId String
+ runId String
+ itemId String
+ version Int
+ task String
+ mode String?
+ model String
+ packId String?
+ skillId String?
+ skillRevision Int?
+ route Json?
+ requestDigest String
+ state String @default("STARTED")
+ startedAt DateTime @default(now())
+ finishedAt DateTime?
+ ms Int?
+ tokens BigInt?
+ item PlannedItem @relation(fields:[workspaceId,itemId],references:[workspaceId,id],onDelete:Cascade)
+ @@id([workspaceId,actorId,runId])
+ @@index([workspaceId,itemId,startedAt])
 }

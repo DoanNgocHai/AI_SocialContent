@@ -1,0 +1,153 @@
+.ai-sections {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 20px 0;
+}
+.speech-config {
+	max-width: 760px;
+	overflow-wrap: anywhere;
+}
+.speech-config fieldset {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+	border: 0;
+	padding: 8px 0;
+}
+.speech-config select,
+.speech-config input,
+.speech-config audio {
+	max-width: 100%;
+	min-width: 0;
+}
+.panel.speech-config fieldset label {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+.speech-config .row input[type="checkbox"] {
+	width: auto;
+}
+.speech-config summary {
+	cursor: pointer;
+	font-weight: 600;
+	padding: 8px 0;
+}
+
+.model-probes {
+	max-width: 900px;
+}
+.model-probes input {
+	width: 100%;
+	margin: 18px 0 10px;
+}
+.probe-line {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: 12px;
+	border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+	padding: 14px 0;
+	overflow-wrap: anywhere;
+}
+.probe-line small {
+	display: block;
+	margin-top: 4px;
+}
+.probe-line output:not(:empty) {
+	grid-column: 1 / -1;
+	margin-top: 8px;
+	font-weight: 500;
+}
+@media (max-width: 520px) {
+	.probe-line {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+	}
+	.probe-line button {
+		justify-self: start;
+	}
+}
+
+.speech-config fieldset.voice-switch {
+	gap: 0;
+	border: none;
+	display: flex;
+	border-radius: 12px;
+	background: var(--surface-alt, rgba(120, 120, 150, 0.1));
+	padding: 4px;
+	width: fit-content;
+	max-width: 100%;
+}
+.voice-switch button[aria-pressed="false"] {
+	background: transparent;
+	color: inherit;
+	border-color: transparent;
+	box-shadow: none;
+}
+.voice-filters {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1fr;
+	gap: 12px;
+	min-width: 0;
+}
+.speech-config :is(select, audio, input) {
+	width: 100%;
+}
+.speech-config fieldset > * {
+	min-width: 0;
+}
+.speech-config details[open] {
+	display: grid;
+	gap: 12px;
+}
+@media (max-width: 650px) {
+	.voice-filters {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.voice-filters label:first-child {
+		grid-column: 1 / -1;
+	}
+}
+
+.speech-config .voice-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.speech-config .voice-actions button {
+	flex: 1 1 auto;
+}
+
+.cli-settings {
+	max-width: 800px;
+	overflow-wrap: anywhere;
+}
+.cli-settings article {
+	border-top: 1px solid currentColor;
+	padding: 18px 0 8px;
+	margin-top: 16px;
+}
+.cli-settings .row {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.cli-settings .row button {
+	margin-left: auto;
+}
+.panel.cli-settings article label {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 12px 0;
+}
+.cli-settings progress {
+	flex: 1;
+	min-width: 90px;
+	max-width: 100%;
+	accent-color: #5851ea;
+	height: 14px;
+}

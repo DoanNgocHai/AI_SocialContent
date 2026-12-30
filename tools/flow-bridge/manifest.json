@@ -1,0 +1,23 @@
+{
+	"manifest_version": 3,
+	"name": "NextSocial · Google Flow",
+	"version": "1.8.3",
+	"action": { "default_title": "NextSocial · Hiện lại bảng Google Flow" },
+	"description": "Tạo ảnh và video với Google Flow, nhận JPEG, PNG, WebP hoặc MP4 về đúng cảnh trong NextSocial.",
+	"permissions": ["storage", "scripting"],
+	"host_permissions": ["https://flow.google.com/*"],
+	"background": {
+		"service_worker": "bridge.js"
+	},
+	"content_scripts": [
+		{
+			"matches": ["https://localhost/*"],
+			"js": ["studio.js"]
+		},
+		{
+			"matches": ["https://flow.google.com/*"],
+			"js": ["flow.js"],
+			"run_at": "document_start"
+		}
+	]
+}

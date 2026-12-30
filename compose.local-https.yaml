@@ -1,0 +1,25 @@
+services:
+  api:
+    environment:
+      OAUTH_LINK_ONLY: "true"
+      APP_BASE_URL: https://localhost:44409
+      OAUTH_FACEBOOK_REDIRECT_URI: https://localhost:44409/api/v1/oauth/facebook/callback
+  web:
+    environment:
+      PUBLIC_API_BASE_URL: https://localhost:44409
+  https:
+    image: nextsocial-p1:local
+    restart: unless-stopped
+    command: ["node", "/proxy.mjs"]
+    volumes:
+      - ./scripts/localhost-https.mjs:/proxy.mjs:ro
+      - ./.local/https/localhost.crt:/tls/localhost.crt:ro
+      - ./.local/https/localhost.key:/tls/localhost.key:ro
+    ports: ["127.0.0.1:44409:44409"]
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","require('https').get({hostname:'127.0.0.1',port:44409,servername:'localhost',headers:{Host:'localhost:44409'},ca:require('fs').readFileSync('/tls/localhost.crt'),path:'/api/v1/ready'},r=>process.exit(+(r.statusCode!==200)))"]
+      interval: 5s
+      timeout: 5s
+      retries: 8

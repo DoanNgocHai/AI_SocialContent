@@ -17,6 +17,21 @@ services:
     environment:
       <<: *db
       SESSION_SECRET: ${SESSION_SECRET:?required}
+      OAUTH_FACEBOOK_ENABLED: "${OAUTH_FACEBOOK_ENABLED:-false}"
+      OAUTH_FACEBOOK_TOKEN_KEY: "${OAUTH_FACEBOOK_TOKEN_KEY:-}"
+      OAUTH_FACEBOOK_CLIENT_ID: "${OAUTH_FACEBOOK_CLIENT_ID:-}"
+      OAUTH_FACEBOOK_CLIENT_SECRET: "${OAUTH_FACEBOOK_CLIENT_SECRET:-}"
+      OAUTH_FACEBOOK_REDIRECT_URI: "${OAUTH_FACEBOOK_REDIRECT_URI:-}"
+      OAUTH_YOUTUBE_ENABLED: "${OAUTH_YOUTUBE_ENABLED:-false}"
+      OAUTH_YOUTUBE_TOKEN_KEY: "${OAUTH_YOUTUBE_TOKEN_KEY:-}"
+      OAUTH_YOUTUBE_CLIENT_ID: "${OAUTH_YOUTUBE_CLIENT_ID:-}"
+      OAUTH_YOUTUBE_CLIENT_SECRET: "${OAUTH_YOUTUBE_CLIENT_SECRET:-}"
+      OAUTH_YOUTUBE_REDIRECT_URI: "${OAUTH_YOUTUBE_REDIRECT_URI:-}"
+      OAUTH_TIKTOK_ENABLED: "${OAUTH_TIKTOK_ENABLED:-false}"
+      OAUTH_TIKTOK_TOKEN_KEY: "${OAUTH_TIKTOK_TOKEN_KEY:-}"
+      OAUTH_TIKTOK_CLIENT_ID: "${OAUTH_TIKTOK_CLIENT_ID:-}"
+      OAUTH_TIKTOK_CLIENT_SECRET: "${OAUTH_TIKTOK_CLIENT_SECRET:-}"
+      OAUTH_TIKTOK_REDIRECT_URI: "${OAUTH_TIKTOK_REDIRECT_URI:-}"
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
     ports: ["127.0.0.1:${API_PORT:-4000}:4000"]
     depends_on:
@@ -29,6 +44,12 @@ services:
       retries: 12
   worker:
     <<: *runtime
+    image: nextsocial-worker:local
+    build:
+      context: .
+      target: karaoke
+    volumes:
+      - "${NS_WHISPER_DIR:-./.local/models/whisper-small}:/models/whisper-small:ro"
     command: ["node","apps/worker/dist/index.js"]
     environment:
       <<: *db
@@ -45,6 +66,7 @@ services:
     command: ["node","apps/web/node_modules/next/dist/bin/next","start","apps/web","-H","0.0.0.0"]
     environment:
       API_BASE_URL: http://api:4000
+      PUBLIC_API_BASE_URL: ${API_BASE_URL:-http://localhost:4000}
     ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
     depends_on:
       api: {condition: service_healthy}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "workspaceId": "workspace-test",
+  "itemId": "124d0fd6-5453-4794-8c02-e96859f31377",
+  "itemVersion": 1,
+  "revision": 3,
+  "durationMs": 2000,
+  "shots": [
+    {
+      "id": "fa0bca38-3587-4cf2-93a8-22ff43b6d910",
+      "durationMs": 2000,
+      "narration": "Tôi mở album.",
+      "motion": "Slow push in",
+      "ordinal": 1,
+      "startMs": 0,
+      "imageDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "voiceDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "clipDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

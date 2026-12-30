@@ -1,0 +1,52 @@
+.panel {
+	min-width: 0;
+	border: 0;
+	padding: 0;
+	margin: 12px 0;
+}
+.panel legend {
+	font-size: 0.88rem;
+	font-weight: 650;
+	padding: 0;
+}
+.choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0;
+}
+.choices button {
+	font-size: 0.85rem;
+	padding: 6px 12px;
+	border-radius: 20px;
+}
+.choices button[aria-pressed="true"] {
+	background: #5145cd;
+	color: white;
+	border-color: #5145cd;
+}
+.panel summary {
+	cursor: pointer;
+	font-size: 0.82rem;
+}
+.fields {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+	margin-top: 10px;
+}
+.fields textarea {
+	width: 100%;
+	resize: vertical;
+}
+
+.choices select {
+	max-width: 100%;
+	min-width: 0;
+}
+.choices {
+	align-items: center;
+}
+.choices a {
+	font-size: 0.85rem;
+}

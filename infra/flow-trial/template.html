@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NextSocial · Thử Google Flow</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6fb;color:#202040;font:15px/1.5 "Segoe UI",sans-serif;margin:0}main{max-width:1060px;margin:auto;padding:24px}header,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}strong{letter-spacing:.4px}strong span{color:#5546da}h1{font-size:clamp(24px,4vw,36px);margin:26px 0 2px;letter-spacing:-1px}p{margin:6px 0 16px;color:#555b73}.tag{font-size:13px;font-weight:600;color:#14644f;background:#dcf5ed;padding:6px 12px;border-radius:22px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:20px 0}
+button,a,select,.file{border:1px solid #d9dded;background:white;font:600 14px "Segoe UI",sans-serif;text-decoration:none;color:#323358;padding:11px 15px;cursor:pointer;border-radius:10px}button:hover,a:hover,.file:hover{border-color:#5140e1}nav button{min-width:0;padding:6px}nav img{display:block;border-radius:6px;width:100%;height:88px;object-fit:cover;object-position:50% 46%;margin-bottom:6px}button[aria-pressed=true]{outline:2px solid #5140e1;color:#5140e1}
+article{display:grid;grid-template-columns:minmax(215px,28%) 1fr;gap:26px;background:white;border:1px solid #e1e3ef;border-radius:18px;padding:22px}aside{min-width:0}section{min-width:0}aside img,video{width:100%;border-radius:12px;aspect-ratio:9/16;object-fit:contain;background:#151727}h2{margin:0;font-size:20px}label,b{display:block;font-weight:600;margin:12px 0 6px}select{width:100%}textarea{display:block;resize:vertical;width:100%;font:15px/1.5 "Segoe UI",sans-serif;border:1px solid #daddee;border-radius:10px;padding:12px;background:#fafaff;color:inherit}.primary{background:#5140e1;color:white}small{color:#616683;display:block;font-size:13px;margin:8px 0}output{color:#186252;font-weight:600}hr{border:none;border-top:1px solid #e7e8f2;margin:18px 0}footer{padding:18px 0}code{overflow-wrap:anywhere}summary{cursor:pointer}
+@media(max-width:680px){main{padding:15px}nav{grid-template-columns:repeat(3,1fr)}article{grid-template-columns:1fr;padding:15px;gap:10px}aside{width:190px;margin:auto}}
+</style>
+<main><header><strong>NextSocial <span>AI</span>　/　Video Studio</strong><span class="tag">Thử ngoại tuyến · 0 credit</span></header>
+<h1>Cà phê sữa đá</h1>
+<p>6 cảnh · Khung dọc 9:16 · 720p · <span id="total"></span></p>
+<nav aria-label="Chọn cảnh"></nav>
+<article><aside><img alt="Ảnh đầu cảnh" id="frame"><video controls hidden playsinline></video></aside>
+<section><div class="row"><h2 id="title"></h2><span class="tag">Đã kiểm tra đầu vào</span></div>
+<p id="line"></p>
+<label for="model">Model dự kiến cho cảnh này</label>
+<select id="model"><option value="0">Omni 1.2 Flash · 10 giây</option><option value="1">Veo 3.1 Lite · 8 giây</option></select>
+<small id="timing"></small>
+<label for="motion">Chỉ dẫn chuyển động</label><textarea readonly rows="4" id="motion"></textarea>
+<div class="row" style="margin-top:14px"><a id="download">1. Tải ảnh PNG</a><button id="copy" class="primary">2. Sao chép prompt</button><a href="https://flow.google/" target="_blank" rel="noopener noreferrer">3. Mở Flow ↗</a></div>
+<small>Mở Flow trong trình duyệt mặc định. Chọn đúng tài khoản trước khi tải ảnh lên. Chọn ảnh làm khung đầu, dán prompt và kiểm tra model, thời lượng, số credit trước khi tạo.</small>
+<output role="status" id="status"></output>
+<hr>
+<div class="row"><button id="pick">Xem thử MP4 từ máy</button><input id="file" type="file" accept="video/mp4" hidden><button id="still" hidden>Quay lại ảnh</button></div>
+<small id="info">Clip chỉ được xem trong tab này. Không tự lưu vào NextSocial.</small>
+<details><summary>Mã kiểm tra gflow-cli</summary><code id="key"></code><small>Mã nhận diện yêu cầu ngoại tuyến, không phải mã tác vụ Google.</small></details>
+</section></article>
+<footer><small>Trang này không gửi yêu cầu tạo video. Google Flow có thể trừ credits khi bạn tạo clip trên trang Google. Khả năng dùng từng model phụ thuộc tài khoản. Lựa chọn và clip xem thử chỉ giữ đến khi đóng hoặc tải lại tab.</small></footer></main>
+<script>
+const scenes=/*SCENES*/;
+const $=id=>document.getElementById(id),video=document.querySelector("video"),nav=document.querySelector("nav");
+let index=0;
+for(const [i,s] of scenes.entries()){
+ s.choice=0;
+ const btn=document.createElement("button"),im=new Image();
+ im.alt=""; im.src="data:image/png;base64,"+s.png;
+ btn.append(im,"Cảnh 0"+(i+1));btn.onclick=()=>show(i);nav.append(btn);
+}
+function show(i){
+ index=i;const s=scenes[i],opt=s.options[s.choice];
+ [...nav.children].forEach((b,n)=>b.setAttribute("aria-pressed",n===i));
+ $("frame").src=nav.children[i].children[0].src;
+ $("title").textContent="Cảnh 0"+(i+1)+" / 06";
+ $("line").textContent=s.subtitle;
+ $("motion").value=s.prompt;
+ $("model").value=s.choice;
+ $("total").textContent=scenes.reduce((t,v)=>t+v.options[v.choice].duration,0)+" giây dự kiến";
+ $("timing").textContent=opt.duration===10?"Khớp thời lượng cảnh trong Studio.":"Ngắn hơn cảnh Studio 2 giây. Cần xử lý thời lượng trước khi ghép.";
+ $("download").download="scene-0"+(i+1)+".png";$("download").href=$("frame").src;
+ $("key").textContent=opt.key;$("status").textContent="";
+ video.pause();video.removeAttribute("src");video.load();video.hidden=$("still").hidden=!s.clip;$("frame").hidden=!!s.clip;
+ $("info").textContent="Clip chỉ xem trong tab, chưa lưu vào NextSocial.";
+ if(s.clip)video.src=s.clip;
+}
+$("model").onchange=e=>{scenes[index].choice=Number(e.target.value);show(index)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("motion").value);$("status").textContent="Đã sao chép prompt."}catch{$("motion").select();$("status").textContent="Nhấn Ctrl+C để sao chép."}};
+$("pick").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const s=scenes[index];if(s.clip)URL.revokeObjectURL(s.clip);s.clip=URL.createObjectURL(f);e.target.value="";show(index)};
+video.onloadedmetadata=()=>{$("info").textContent=video.videoWidth+" × "+video.videoHeight+" · "+video.duration.toFixed(2)+" giây · Chỉ xem tại máy"};
+video.onerror=()=>{$("info").textContent="Không đọc được clip. Hãy chọn MP4 khác."};
+$("still").onclick=()=>{URL.revokeObjectURL(scenes[index].clip);delete scenes[index].clip;show(index)};
+show(0);
+</script></html>
